@@ -30,6 +30,11 @@
   {$ELSE}
     {$MODE Delphi}
   {$ENDIF}
+  // FPC < 3.2.4: Generics.Defaults comparers take constref params (3.2.4+ and Delphi use const)
+  {$IF FPC_FULLVERSION < 30204}
+    {$DEFINE FPC_GENERICS_CONSTREF}
+  {$IFEND}
+
   // Allow advanced records in Lazarus
   {$modeSwitch advancedRecords}
 

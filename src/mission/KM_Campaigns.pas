@@ -337,7 +337,7 @@ begin
 end;
 
 
-function CompareCampaigns({$IFDEF FPC}constref{$ELSE}const{$ENDIF} aLeft, aRight: TKMCampaign): Integer;
+function CompareCampaigns({$IFDEF FPC_GENERICS_CONSTREF}constref{$ELSE}const{$ENDIF} aLeft, aRight: TKMCampaign): Integer;
 
 var
   sLeft, sRight: string;

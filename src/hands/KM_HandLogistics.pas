@@ -118,13 +118,13 @@ type
 
   //Custom key comparator. Probably TDictionary can handle it himself, but lets try our custom comparator
   TKMDeliveryRouteBidKeyEqualityComparer = class(TEqualityComparer<TKMDeliveryRouteBidKey>)
-    function Equals({$IFDEF FPC}constref{$ELSE}const{$ENDIF} Left, Right: TKMDeliveryRouteBidKey): Boolean; override;
-    function GetHashCode({$IFDEF FPC}constref{$ELSE}const{$ENDIF} Value: TKMDeliveryRouteBidKey): {$IFDEF FPC}UInt32{$ELSE}Integer{$ENDIF}; override;
+    function Equals({$IFDEF FPC_GENERICS_CONSTREF}constref{$ELSE}const{$ENDIF} Left, Right: TKMDeliveryRouteBidKey): Boolean; override;
+    function GetHashCode({$IFDEF FPC_GENERICS_CONSTREF}constref{$ELSE}const{$ENDIF} Value: TKMDeliveryRouteBidKey): {$IFDEF FPC}UInt32{$ELSE}Integer{$ENDIF}; override;
   end;
 
   //Comparer just to make some order by keys
   TKMDeliveryRouteBidKeyComparer = class(TComparer<TKMDeliveryRouteBidKey>)
-    function Compare({$IFDEF FPC}constref{$ELSE}const{$ENDIF} Left, Right: TKMDeliveryRouteBidKey): Integer; override;
+    function Compare({$IFDEF FPC_GENERICS_CONSTREF}constref{$ELSE}const{$ENDIF} Left, Right: TKMDeliveryRouteBidKey): Integer; override;
   end;
 
   TKMDeliveryRouteBid = record
@@ -2602,7 +2602,7 @@ end;
 
 {$IFDEF USE_HASH}
 { TKMDeliveryRouteBidKeyEqualityComparer }
-function TKMDeliveryRouteBidKeyEqualityComparer.Equals({$IFDEF FPC}constref{$ELSE}const{$ENDIF} Left, Right: TKMDeliveryRouteBidKey): Boolean;
+function TKMDeliveryRouteBidKeyEqualityComparer.Equals({$IFDEF FPC_GENERICS_CONSTREF}constref{$ELSE}const{$ENDIF} Left, Right: TKMDeliveryRouteBidKey): Boolean;
 begin
   // path keys are equal if they have same ends
   Result := ((Left.FromP = Right.FromP) and (Left.ToP = Right.ToP))
@@ -2631,14 +2631,14 @@ end;
 // Hash function should be match to equals function, so
 // if A equals B, then Hash(A) = Hash(B)
 // For our task we need that From / To end could be swapped, since we don't care where is the starting point of the path
-function TKMDeliveryRouteBidKeyEqualityComparer.GetHashCode({$IFDEF FPC}constref{$ELSE}const{$ENDIF} Value: TKMDeliveryRouteBidKey): {$IFDEF FPC}UInt32{$ELSE}Integer{$ENDIF};
+function TKMDeliveryRouteBidKeyEqualityComparer.GetHashCode({$IFDEF FPC_GENERICS_CONSTREF}constref{$ELSE}const{$ENDIF} Value: TKMDeliveryRouteBidKey): {$IFDEF FPC}UInt32{$ELSE}Integer{$ENDIF};
 begin
   Result := {$IFDEF FPC}UInt32{$ENDIF}(Value.GetHashCode);
 end;
 
 
 //Compare keys to make some order to make save consistent. We don't care about the order, it just should be consistent
-function TKMDeliveryRouteBidKeyComparer.Compare({$IFDEF FPC}constref{$ELSE}const{$ENDIF} Left, Right: TKMDeliveryRouteBidKey): Integer;
+function TKMDeliveryRouteBidKeyComparer.Compare({$IFDEF FPC_GENERICS_CONSTREF}constref{$ELSE}const{$ENDIF} Left, Right: TKMDeliveryRouteBidKey): Integer;
 begin
   if Left.Pass = Right.Pass then
   begin
