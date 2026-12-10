@@ -1,5 +1,8 @@
 ﻿unit KM_ResExporter;
 {$I KaM_Remake.inc}
+{$IFDEF FPC}
+{$I KM_ResExporterFpcStub.inc}
+{$ELSE}
 interface
 uses
   SysUtils, Classes,
@@ -872,5 +875,7 @@ begin
     'Export tree anim');
 end;
 
+
+{$ENDIF}
 
 end.
