@@ -45,8 +45,8 @@ uses
   KM_Supervisor in 'src\ai\newAI\KM_Supervisor.pas',
   KM_AIParameters in 'src\ai\newAI\KM_AIParameters.pas',
 
-  KM_CommonSave in 'src\unused\KM_CommonSave.pas',
-  KM_PerfLog in 'src\unused\KM_PerfLog.pas',
+  //KM_CommonSave in 'src\unused\KM_CommonSave.pas', // unused, not referenced
+  //KM_PerfLog in 'src\unused\KM_PerfLog.pas', // unused, not referenced
 
   KM_Console in 'src\KM_Console.pas',
 
@@ -79,7 +79,7 @@ uses
 
   KM_FogOfWar in 'src\game\KM_FogOfWar.pas',
   KM_Game in 'src\game\KM_Game.pas',
-  KM_GameApp in 'src\game\KM_GameApp.pas',
+  KM_GameApp in 'src\KM_GameApp.pas',
   KM_GameClasses in 'src\game\KM_GameClasses.pas',
   KM_GameTypes in 'src\game\KM_GameTypes.pas',  
   KM_GameInfo in 'src\game\KM_GameInfo.pas',
@@ -235,23 +235,23 @@ uses
   {$IFDEF WDC} KM_NetClientOverbyte in 'src\net\KM_NetClientOverbyte.pas', {$ENDIF}
   {$IFDEF FPC} KM_NetClientLNet in 'src\net\KM_NetClientLNet.pas', {$ENDIF}
   KM_NetFileTransfer in 'src\net\KM_NetFileTransfer.pas',
-  KM_NetPlayersList in 'src\net\KM_NetPlayersList.pas',
+  //KM_NetPlayersList in 'src\net\KM_NetPlayersList.pas', // removed upstream
   KM_NetServer in 'src\net\KM_NetServer.pas',
   {$IFDEF WDC} KM_NetServerOverbyte in 'src\net\KM_NetServerOverbyte.pas', {$ENDIF}
   {$IFDEF FPC} KM_NetServerLNet in 'src\net\KM_NetServerLNet.pas', {$ENDIF}
   KM_NetUDP in 'src\net\KM_NetUDP.pas',
   {$IFDEF WDC} KM_NetUDPOverbyte in 'src\net\KM_NetUDPOverbyte.pas', {$ENDIF}
   {$IFDEF FPC} KM_NetUDPLNet in 'src\net\KM_NetUDPLNet.pas', {$ENDIF}
-  KM_NetworkClasses in 'src\net\KM_NetworkClasses.pas',
+  //KM_NetworkClasses in 'src\net\KM_NetworkClasses.pas', // removed upstream
   KM_Networking in 'src\net\KM_Networking.pas',
-  KM_NetworkTypes in 'src\net\KM_NetworkTypes.pas',
+  //KM_NetworkTypes in 'src\net\KM_NetworkTypes.pas', // removed upstream
 
   KM_HTTPClient in 'src\net\http\KM_HTTPClient.pas',
   {$IFDEF WDC} KM_HTTPClientOverbyte in 'src\net\http\KM_HTTPClientOverbyte.pas', {$ENDIF}
   {$IFDEF FPC} KM_HTTPClientLNet in 'src\net\http\KM_HTTPClientLNet.pas', {$ENDIF}
 
-  KM_DedicatedServer in 'src\net\other\KM_DedicatedServer.pas',
-  KM_MasterServer in 'src\net\other\KM_MasterServer.pas',
+  //KM_DedicatedServer in 'src\net\other\KM_DedicatedServer.pas', // removed upstream
+  //KM_MasterServer in 'src\net\other\KM_MasterServer.pas', // removed upstream
 
   KM_PathFinding in 'src\pathfinding\KM_PathFinding.pas',
   KM_PathFindingAStarOld in 'src\pathfinding\KM_PathFindingAStarOld.pas',
@@ -283,7 +283,7 @@ uses
   KM_ResUnits in 'src\res\KM_ResUnits.pas',
   KM_ResWares in 'src\res\KM_ResWares.pas',
 
-  KM_Saves in 'src\KM_Saves.pas',
+  KM_Saves in 'src\res\KM_Saves.pas',
 
   KM_ScriptValidatorResult in 'src\scripting\KM_ScriptValidatorResult.pas',
   KM_Scripting in 'src\scripting\KM_Scripting.pas',
@@ -295,7 +295,7 @@ uses
   KM_ScriptingTypes in 'src\scripting\KM_ScriptingTypes.pas',
   KM_ScriptingUtils in 'src\scripting\KM_ScriptingUtils.pas',
 
-  KM_ServerQuery in 'src\net\KM_ServerQuery.pas',
+  //KM_ServerQuery in 'src\net\KM_ServerQuery.pas', // removed upstream
 
   KM_RandomMapGenerator in 'src\terrain\KM_RandomMapGenerator.pas',
   KM_RMGUtils in 'src\terrain\KM_RMGUtils.pas',
@@ -356,8 +356,8 @@ uses
   KM_MethodParser in 'src\utils\method_parser\KM_MethodParser.pas',
   KM_MethodParserParams in 'src\utils\method_parser\KM_MethodParserParams.pas',
 
-  KM_Viewport in 'src\KM_Viewport.pas',
-  KM_WareDistribution in 'src\KM_WareDistribution.pas',
+  KM_Viewport in 'src\gui\KM_Viewport.pas',
+  KM_WareDistribution in 'src\hands\KM_WareDistribution.pas',
 
   KM_Video in 'src\media\KM_Video.pas',
   KM_Sound in 'src\media\KM_Sound.pas',
