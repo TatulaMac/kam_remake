@@ -75,6 +75,10 @@ const
   callibname='libopenal.so';
   calutlibname='libalut.so';
 {$ENDIF}
+{$IFDEF DARWIN} // KaM: system OpenAL framework (deprecated by Apple, still shipped)
+  callibname='/System/Library/Frameworks/OpenAL.framework/OpenAL';
+  calutlibname='libalut.dylib';
+{$ENDIF}
 
 
 type
