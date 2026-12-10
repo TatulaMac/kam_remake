@@ -178,7 +178,8 @@ begin
   // FormLoading is owned by the Application
   // If exception occurs and gMain is freed, make sure to remove fsStayOnTop from FormLoading,
   // so that madExcept dialogs (main and its child SendBugReport) are not overlapped by it
-  fFormLoading.FormStyle := fsNormal;
+  if fFormLoading <> nil then // nil when the constructor failed early
+    fFormLoading.FormStyle := fsNormal;
 
   {$IFDEF DBG_PERFLOG}gPerfLogs.Free;{$ENDIF}
 
