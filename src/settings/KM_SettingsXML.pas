@@ -22,7 +22,7 @@ type
 
 implementation
 uses
-  System.SysUtils;
+  {$IFDEF FPC}SysUtils{$ELSE}System.SysUtils{$ENDIF};
 
 
 { TKMSettingsXML }
