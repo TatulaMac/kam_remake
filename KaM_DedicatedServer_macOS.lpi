@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lazarus project for the native macOS (Cocoa, aarch64) build. Windows builds keep using KaM_Remake.lpi / .dproj. -->
+<CONFIG>
+  <ProjectOptions>
+    <Version Value="12"/>
+    <PathDelim Value="/"/>
+    <General>
+      <Flags>
+        <MainUnitHasUsesSectionForAllUnits Value="False"/>
+        <MainUnitHasCreateFormStatements Value="False"/>
+        <MainUnitHasTitleStatement Value="False"/>
+        <CompatibilityMode Value="True"/>
+      </Flags>
+      <Title Value="KaM_DedicatedServer"/>
+    </General>
+    <BuildModes Count="1" Active="Default">
+      <Item1 Name="Default" Default="True"/>
+    </BuildModes>
+    <RequiredPackages Count="1">
+      <Item1>
+        <PackageName Value="LCL"/>
+      </Item1>
+    </RequiredPackages>
+    <Units Count="1">
+      <Unit0>
+        <Filename Value="Utils/DedicatedServer/KaM_DedicatedServer.dpr"/>
+        <IsPartOfProject Value="True"/>
+      </Unit0>
+    </Units>
+  </ProjectOptions>
+  <CompilerOptions>
+    <Version Value="11"/>
+    <PathDelim Value="/"/>
+    <Target>
+      <Filename Value="build/macos-ds/KaM_DedicatedServer"/>
+    </Target>
+    <SearchPaths>
+      <IncludeFiles Value=".;src;src/ai;src/ai/newAI;src/common;src/controls;src/ext;src/ext;src/ext/LNet;src/ext/OggVorbis;src/ext/pascalscript_submodule/Source;src/forms;src/game;src/game/gip;src/game/misc;src/game/notifications;src/gui;src/gui/pages_common;src/gui/pages_game;src/gui/pages_maped;src/gui/pages_maped/menu;src/gui/pages_maped/mission;src/gui/pages_maped/player;src/gui/pages_maped/terrain;src/gui/pages_maped/town;src/gui/pages_menu;src/hands;src/houses;src/maped;src/media;src/minimap;src/mission;src/navmesh;src/net;src/net/http;src/pathfinding;src/perflog;src/render;src/res;src/scripting;src/settings;src/terrain;src/units;src/units/actions;src/units/tasks;src/utils;src/utils/algorithms;src/utils/io;src/utils/method_parser"/>
+      <OtherUnitFiles Value="src;src/ai;src/ai/newAI;src/common;src/controls;src/ext;src/ext;src/ext/LNet;src/ext/OggVorbis;src/ext/pascalscript_submodule/Source;src/forms;src/game;src/game/gip;src/game/misc;src/game/notifications;src/gui;src/gui/pages_common;src/gui/pages_game;src/gui/pages_maped;src/gui/pages_maped/menu;src/gui/pages_maped/mission;src/gui/pages_maped/player;src/gui/pages_maped/terrain;src/gui/pages_maped/town;src/gui/pages_menu;src/hands;src/houses;src/maped;src/media;src/minimap;src/mission;src/navmesh;src/net;src/net/http;src/pathfinding;src/perflog;src/render;src/res;src/scripting;src/settings;src/terrain;src/units;src/units/actions;src/units/tasks;src/utils;src/utils/algorithms;src/utils/io;src/utils/method_parser"/>
+      <Libraries Value="build/macos/lib"/>
+      <UnitOutputDirectory Value="build/macos-ds/units"/>
+    </SearchPaths>
+    <Parsing>
+      <SyntaxOptions>
+        <SyntaxMode Value="Delphi"/>
+        <IncludeAssertionCode Value="True"/>
+        <AllowLabel Value="False"/>
+      </SyntaxOptions>
+    </Parsing>
+    <CodeGeneration>
+      <TargetCPU Value="aarch64"/>
+      <TargetOS Value="darwin"/>
+      <Checks>
+        <IOChecks Value="True"/>
+        <RangeChecks Value="True"/>
+        <OverflowChecks Value="True"/>
+      </Checks>
+    </CodeGeneration>
+    <Linking>
+      <Debugging>
+        <DebugInfoType Value="dsDwarf3"/>
+        <UseLineInfoUnit Value="True"/>
+      </Debugging>
+    </Linking>
+    <Other>
+      <Verbosity>
+        <ShowHints Value="False"/>
+      </Verbosity>
+      <CompilerMessages>
+        <IgnoredMessages idx4105="True" idx4104="True" idx4056="True" idx4055="True"/>
+      </CompilerMessages>
+      <CustomOptions Value="-dDBG_SKIP_SECURE_AUTH -dBorland -dVer150 -dDelphi7 -dCompiler6_Up -dPUREPASCAL -WM11.0 -k-framework -kOpenGL -k-rpath -k@executable_path/../Frameworks -k-rpath -k@executable_path/lib"/>
+    </Other>
+  </CompilerOptions>
+</CONFIG>
