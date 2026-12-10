@@ -1,5 +1,7 @@
 unit KM_FormMain;
 {$I KaM_Remake.inc}
+// Delphi and the FPC build share the form layout (FPC loads KM_FormMain.lfm generated from the .dfm)
+{$IF DEFINED(WDC) OR DEFINED(FPC)}{$DEFINE DFM_LAYOUT}{$IFEND}
 interface
 uses
   Classes,
@@ -108,7 +110,7 @@ type
     chkShowSoil: TCheckBox;
     chkShowFlatArea: TCheckBox;
     chkShowEyeRoutes: TCheckBox;
-    {$IFDEF WDC}
+    {$IFDEF DFM_LAYOUT}
     mainGroup: TCategoryPanelGroup;
     cpGameControls: TCategoryPanel;
     cpDebugRender: TCategoryPanel;
@@ -186,7 +188,7 @@ type
     lblWaterLight: TLabel;
     chkSkipRenderText: TCheckBox;
     {$ENDIF}
-    {$IFDEF FPC}
+    {$IFNDEF DFM_LAYOUT}
     mainGroup: TGroupBox;
     GroupBox2: TGroupBox;
     GroupBox3: TGroupBox;
@@ -379,17 +381,16 @@ type
 
     procedure FindObjByUID(aUID: Integer);
     function AllowFindObjByUID: Boolean;
-    {$IFDEF MSWindows}
     function GetWindowParams: TKMWindowParamsRecord;
+    procedure ShowInCustomWindow;
+    procedure ShowInDefaultWindow;
+    {$IFDEF MSWindows}
     procedure WMSysCommand(var Msg: TWMSysCommand); message WM_SYSCOMMAND;
     procedure WMExitSizeMove(var Msg: TMessage) ; message WM_EXITSIZEMOVE;
     procedure WMAppCommand(var Msg: TMessage); message WM_APPCOMMAND;
     procedure WMMouseWheel(var Msg: TMessage); message WM_MOUSEWHEEL;
     procedure WMMenuSelect(var Msg: TWMMenuSelect); message WM_MENUSELECT;
     procedure DoMessage(var Msg: TMsg; var Handled: Boolean);
-
-    procedure ShowInCustomWindow;
-    procedure ShowInDefaultWindow;
   protected
     procedure WndProc(var Message: TMessage); override; //
     {$ENDIF}
@@ -468,7 +469,9 @@ end;
 //Remove VCL panel and use flicker-free TMyPanel instead
 procedure TFormMain.FormCreate(Sender: TObject);
 begin
+  {$IFDEF MSWindows}
   Application.OnMessage := DoMessage;
+  {$ENDIF}
 
   fStartVideoPlayed := False;
   RenderArea := TKMRenderControl.Create(Self);
@@ -1181,7 +1184,7 @@ end;
 // It is annoying to have Tab cycling through F11 controls. Hence we disable it (@Rey: Correct?)
 procedure TFormMain.ConstrolsDisableTabStops;
 
-  {$IFDEF WDC}
+  {$IFDEF DFM_LAYOUT}
   procedure CategoryPanelDisableTabStops(aPanel: TCategoryPanel);
   var
     panelSurface: TCategoryPanelSurface;
@@ -1204,7 +1207,7 @@ procedure TFormMain.ConstrolsDisableTabStops;
   {$ENDIF}
 
 begin
-  {$IFDEF WDC}
+  {$IFDEF DFM_LAYOUT}
   GroupDisableTabStops(mainGroup);
   {$ENDIF}
 end;
@@ -1257,14 +1260,14 @@ procedure TFormMain.ResetControl(aCtrl: TControl);
 
   function SkipReset(aCtrl: TControl): Boolean;
   begin
-    Result := {$IFDEF WDC}
+    Result := {$IFDEF DFM_LAYOUT}
                  (aCtrl = chkSnowHouses)
               or (aCtrl = chkLoadUnsupSaves)
               or (aCtrl = chkDebugScripting)
               or (aCtrl = tbWaterLight)
               or (aCtrl = seMaxImageSize);
               {$ENDIF}
-              {$IFDEF FPC} False; {$ENDIF}
+              {$IFNDEF DFM_LAYOUT} False; {$ENDIF}
   end;
 
 begin
@@ -1324,7 +1327,7 @@ end;
 //Revert all controls to defaults (e.g. before MP session)
 procedure TFormMain.ControlsReset;
 
-  {$IFDEF WDC}
+  {$IFDEF DFM_LAYOUT}
   procedure ResetCategoryPanel(aPanel: TCategoryPanel);
   var
     panelSurface: TCategoryPanelSurface;
@@ -1346,7 +1349,7 @@ procedure TFormMain.ControlsReset;
   end;
   {$ENDIF}
 
-  {$IFDEF FPC}
+  {$IFNDEF DFM_LAYOUT}
   procedure ResetGroup(aBox: TGroupBox);
   var
     I: Integer;
@@ -1440,7 +1443,7 @@ begin
   //todo -cPractical: Fill in rgDebugFont with font names on init, instead of hardcode
 
   try
-    {$IFDEF WDC}
+    {$IFDEF DFM_LAYOUT}
     chkSnowHouses.        SetCheckedWithoutClick(gGameSettings.GFX.AllowSnowHouses); // Snow houses checkbox could be updated before game
     chkInterpolatedRender.SetCheckedWithoutClick(gGameSettings.GFX.InterpolatedRender);
     chkInterpolatedAnims. SetCheckedWithoutClick(gGameSettings.GFX.InterpolatedAnimations);
@@ -1587,7 +1590,7 @@ begin
     SHOW_HANDS_INFO := chkHands.Checked;
     SHOW_VIEWPORT_INFO := chkViewport.Checked;
 
-    {$IFDEF WDC} //one day update .lfm for lazarus...
+    {$IFDEF DFM_LAYOUT} //one day update .lfm for lazarus...
     DO_DEBUG_TER_RENDER := chkDebugTerrainRender.Checked;
     gbRenderTerrain.Enabled := DO_DEBUG_TER_RENDER;
 
@@ -1699,7 +1702,7 @@ begin
   DBG_SKIP_RENDER_TEXT := chkSkipRenderText.Checked;
   DBG_UI_HINT_POS := chkCursorCoordinates.Checked;
 
-  {$IFDEF WDC} // one day update .lfm for lazarus...
+  {$IFDEF DFM_LAYOUT} // one day update .lfm for lazarus...
   gGameSettings.GFX.AllowSnowHouses := chkSnowHouses.Checked;
   gGameSettings.GFX.InterpolatedRender := chkInterpolatedRender.Checked;
   gGameSettings.GFX.InterpolatedAnimations := chkInterpolatedAnims.Checked;
@@ -1945,10 +1948,12 @@ function TFormMain.GetWindowParams: TKMWindowParamsRecord;
     end;
     {$ENDIF}
   end;
+{$IFDEF MSWindows}
 var
   wp: TWindowPlacement;
   bordersWidth, bordersHeight: SmallInt;
   rect: TRect;
+{$ENDIF}
 begin
   Result.State := WindowState;
   Result.Position := Position;
@@ -1961,6 +1966,13 @@ begin
                     Result.Top := Top;
                   end;
     wsMaximized:  begin
+                    {$IFNDEF MSWindows}
+                    // LCL keeps the normal (restored) bounds of a maximized form
+                    Result.Width := RestoredWidth - (Width - ClientWidth);
+                    Result.Height := RestoredHeight - (Height - ClientHeight);
+                    Result.Left := RestoredLeft;
+                    Result.Top := RestoredTop;
+                    {$ELSE}
                     wp.length := SizeOf(TWindowPlacement);
                     GetWindowPlacement(Handle, @wp);
 
@@ -1987,6 +1999,7 @@ begin
                       Result.Left := wp.rcNormalPosition.Left;
                       Result.Top := wp.rcNormalPosition.Top;
                     end;
+                    {$ENDIF}
                   end;
   end;
 end;
@@ -2166,6 +2179,10 @@ end;
 
 
 function TFormMain.GetMouseWheelStepsCnt(aWheelData: Integer): Integer;
+{$IFNDEF MSWindows}
+const
+  WHEEL_DELTA = 120; // Windows API value, LCL uses the same scale
+{$ENDIF}
 begin
   Result := aWheelData div WHEEL_DELTA;
 end;
