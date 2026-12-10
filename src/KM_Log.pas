@@ -386,7 +386,7 @@ begin
                     FormatDateTime('hh:nn:ss.zzz', dtNow),
                     TimeSince(fFirstTick) / 1000,
                     TimeSince(fPreviousTick),
-                    TThread.CurrentThread.ThreadID,
+                    {$IFDEF MSWINDOWS}TThread.CurrentThread.ThreadID{$ELSE}Cardinal(PtrUInt(TThread.CurrentThread.ThreadID)){$ENDIF}, // Unix: TThreadID is a pointer (pthread_t)
                     aText]);
 
     if not FileExists(fLogPath) then
