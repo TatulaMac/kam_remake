@@ -40,6 +40,7 @@
     <SearchPaths>
       <IncludeFiles Value=".;src;src/ai;src/ai/newAI;src/common;src/controls;src/ext;src/ext;src/ext/LNet;src/ext/OggVorbis;src/ext/pascalscript_submodule/Source;src/forms;src/game;src/game/gip;src/game/misc;src/game/notifications;src/gui;src/gui/pages_common;src/gui/pages_game;src/gui/pages_maped;src/gui/pages_maped/menu;src/gui/pages_maped/mission;src/gui/pages_maped/player;src/gui/pages_maped/terrain;src/gui/pages_maped/town;src/gui/pages_menu;src/hands;src/houses;src/maped;src/media;src/minimap;src/mission;src/navmesh;src/net;src/net/http;src/pathfinding;src/perflog;src/render;src/res;src/scripting;src/settings;src/terrain;src/units;src/units/actions;src/units/tasks;src/utils;src/utils/algorithms;src/utils/io;src/utils/method_parser"/>
       <OtherUnitFiles Value="src;src/ai;src/ai/newAI;src/common;src/controls;src/ext;src/ext;src/ext/LNet;src/ext/OggVorbis;src/ext/pascalscript_submodule/Source;src/forms;src/game;src/game/gip;src/game/misc;src/game/notifications;src/gui;src/gui/pages_common;src/gui/pages_game;src/gui/pages_maped;src/gui/pages_maped/menu;src/gui/pages_maped/mission;src/gui/pages_maped/player;src/gui/pages_maped/terrain;src/gui/pages_maped/town;src/gui/pages_menu;src/hands;src/houses;src/maped;src/media;src/minimap;src/mission;src/navmesh;src/net;src/net/http;src/pathfinding;src/perflog;src/render;src/res;src/scripting;src/settings;src/terrain;src/units;src/units/actions;src/units/tasks;src/utils;src/utils/algorithms;src/utils/io;src/utils/method_parser"/>
+      <Libraries Value="build/macos/lib"/>
       <UnitOutputDirectory Value="build/macos/units"/>
     </SearchPaths>
     <Parsing>
@@ -70,7 +71,7 @@
       <CompilerMessages>
         <IgnoredMessages idx4105="True" idx4104="True" idx4056="True" idx4055="True"/>
       </CompilerMessages>
-      <CustomOptions Value="-dDBG_SKIP_SECURE_AUTH -dBorland -dVer150 -dDelphi7 -dCompiler6_Up -dPUREPASCAL -WM11.0 -k-framework -kOpenGL"/>
+      <CustomOptions Value="-dDBG_SKIP_SECURE_AUTH -dBorland -dVer150 -dDelphi7 -dCompiler6_Up -dPUREPASCAL -WM11.0 -k-framework -kOpenGL -k-rpath -k@executable_path/../Frameworks -k-rpath -k@executable_path/lib"/>
     </Other>
   </CompilerOptions>
 </CONFIG>

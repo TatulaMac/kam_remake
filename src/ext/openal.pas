@@ -75,8 +75,8 @@ const
   callibname='libopenal.so';
   calutlibname='libalut.so';
 {$ENDIF}
-{$IFDEF DARWIN} // KaM: system OpenAL framework (deprecated by Apple, still shipped)
-  callibname='/System/Library/Frameworks/OpenAL.framework/OpenAL';
+{$IFDEF DARWIN} // KaM: OpenAL Soft (bundled in the .app, found via the executable's rpath; also used by libbass)
+  callibname='@rpath/libopenal.1.dylib';
   calutlibname='libalut.dylib';
 {$ENDIF}
 

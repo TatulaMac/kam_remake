@@ -7,7 +7,9 @@
 #include <AL/al.h>
 #include <AL/alc.h>
 #include <AL/alext.h>
+#ifdef __ANDROID__
 #include <android/log.h>
+#endif
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -21,7 +23,11 @@
 #include "minimp3_ex.h"
 #include <vorbis/vorbisfile.h>
 
+#ifdef __ANDROID__
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, "KaMBass", __VA_ARGS__)
+#else // macOS build (see scripts/build.sh in the mac port): log to stderr
+#define LOG(...) (fprintf(stderr, "KaMBass: " __VA_ARGS__), fputc('\n', stderr))
+#endif
 
 typedef uint32_t DWORD;
 typedef int32_t BOOL;
@@ -404,6 +410,14 @@ API DWORD BASS_GetConfig(DWORD option) {
 API DWORD BASS_GetVersion(void) { return 0x02041000; }
 
 API int BASS_ErrorGetCode(void) { return g_error; }
+
+// EAX is not supported (referenced by bass.pas BASS_SetEAXPreset; needed to link on macOS, where
+// unresolved symbols are not allowed in executables)
+API BOOL BASS_SetEAXParameters(int env, float vol, float decay, float damp) {
+  (void)env; (void)vol; (void)decay; (void)damp;
+  g_error = 37; // BASS_ERROR_NOTAVAIL
+  return 0;
+}
 
 API BOOL BASS_Init(int device, DWORD freq, DWORD flags, void *win, void *clsid) {
   (void)device; (void)flags; (void)win; (void)clsid;

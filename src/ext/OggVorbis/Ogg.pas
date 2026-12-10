@@ -46,7 +46,8 @@ const
 {$ENDIF WIN32}
 
 {$IFDEF UNIX}
-  OggLib = 'libogg.so';
+  OggLib = {$IFDEF DARWIN}'ogg'{$ELSE}'libogg.so'{$ENDIF}; // KaM: macOS links libogg.dylib
+  {$IFDEF DARWIN}{$LINKLIB ogg}{$ENDIF} // FPC on macOS does not link libraries named in 'external' clauses
 {$ENDIF UNIX}
 
 {$IFDEF FPC}

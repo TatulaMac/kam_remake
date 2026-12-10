@@ -48,7 +48,8 @@ const
 {$ENDIF WIN32}
 
 {$IFDEF UNIX}
-  VorbisfileLib = 'libvorbisfile.so';
+  VorbisfileLib = {$IFDEF DARWIN}'vorbisfile'{$ELSE}'libvorbisfile.so'{$ENDIF}; // KaM: macOS links libvorbisfile.dylib
+  {$IFDEF DARWIN}{$LINKLIB vorbisfile}{$ENDIF} // FPC on macOS does not link libraries named in 'external' clauses
 {$ENDIF UNIX}
 
 {$IFDEF FPC}
