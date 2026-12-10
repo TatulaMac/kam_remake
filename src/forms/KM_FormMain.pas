@@ -366,6 +366,7 @@ type
     fOnControlsUpdated: TObjectIntegerEvent;
 
     fResExporter: TKMResExporter;
+    {$IFDEF FPC}fWheelAccum: Integer;{$ENDIF} // Trackpads send many small deltas (fractions of WHEEL_DELTA)
 
     procedure FormKeyDownProc(aKey: Word; aShift: TShiftState; aIsFirst: Boolean);
     procedure FormKeyUpProc(aKey: Word; aShift: TShiftState);
@@ -708,8 +709,17 @@ end;
 
 
 procedure TFormMain.RenderAreaMouseWheel(Sender: TObject; Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
+var
+  steps: Integer;
 begin
-  gGameApp.MouseWheel(Shift, WheelDelta, MousePos.X, MousePos.Y, Handled);
+  // LCL delivers WheelDelta in WHEEL_DELTA (120) units per notch, game expects steps.
+  // Accumulate the remainder, so small trackpad deltas add up instead of being lost or multiplied
+  fWheelAccum := fWheelAccum + WheelDelta;
+  steps := GetMouseWheelStepsCnt(fWheelAccum);
+  fWheelAccum := fWheelAccum - steps * 120;
+  if steps <> 0 then
+    gGameApp.MouseWheel(Shift, steps, MousePos.X, MousePos.Y, Handled);
+  Handled := True; // Do not pass the event on to FormMouseWheel too
 end;
 
 

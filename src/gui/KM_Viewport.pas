@@ -117,7 +117,8 @@ var
 const
   BORDER_MARGIN = 1.1; // How much we can zoom-out for zbLoose ZoomBehaviour
 begin
-  fZoom := EnsureRange(aZoom, 0.01, 8);
+  // macOS: max zoom 1:1 (one sprite pixel per screen point), trackpad zoom is too easy to overshoot
+  fZoom := EnsureRange(aZoom, 0.01, {$IFDEF DARWIN}1{$ELSE}8{$ENDIF});
 
   sizeY := fMapY + TopPad;
 
