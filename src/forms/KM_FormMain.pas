@@ -7,7 +7,7 @@ uses
   KM_RenderControl, KM_CommonTypes,
   KM_WindowParams, KM_SettingsDev, KM_GameTypes,
   KM_Defaults, KM_ResExporter,
-  {$IFDEF FPC} LResources, Spin, {$ENDIF}
+  {$IFDEF FPC} LResources, Spin, KM_LclCompat, {$ENDIF}
   {$IFNDEF FPC} Vcl.Samples.Spin, {$ENDIF}  // For some unknown reason Delphi auto add Vcl.Samples.Spin when use {$IFDEF WDC}
   {$IFDEF MSWindows} KM_VclMenuHint, ShellAPI, Windows, Messages; {$ENDIF}
   {$IFDEF Unix} LCLIntf, LCLType; {$ENDIF}
@@ -451,9 +451,12 @@ uses
   KM_ResTypes,
   KM_GameAppSettings;
 
-//{$IFDEF WDC}
+{$IFDEF WDC}
   {$R *.dfm}
-//{$ENDIF}
+{$ENDIF}
+{$IFDEF FPC}
+  {$R *.lfm} // generated from the .dfm by Utils/dfm2lfm.py
+{$ENDIF}
 
 
 procedure ExportDone(aResourceName: String);
@@ -2244,10 +2247,6 @@ begin
 end;
 
 
-{$IFDEF FPC}
-initialization
-{$I KM_FormMain.lrs}
-{$ENDIF}
 
 
 end.

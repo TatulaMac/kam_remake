@@ -5,6 +5,7 @@ uses
   SysUtils, StrUtils, Classes, Math,
   ComCtrls, Controls, ExtCtrls, StdCtrls,
   Forms, Spin
+  {$IFDEF FPC} , KM_LclCompat {$ENDIF}
   {$IFDEF Unix} , LCLIntf, LCLType {$ENDIF}
   ;
 
