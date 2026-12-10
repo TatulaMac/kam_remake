@@ -8,7 +8,7 @@ uses
   {$ELSE}
   {$IFDEF FPC} GL, LCLIntf, {$ENDIF}
   {$IFDEF MSWindows} Windows {$ENDIF}
-  {$IFDEF Unix} LCLType, glx, x, xlib, xutil {$ENDIF}
+  {$IFDEF Unix} LCLType {$IFDEF LINUX}, glx, x, xlib, xutil {$ENDIF} {$ENDIF} // X11 units only exist on Linux
   {$ENDIF}
   ;
 
