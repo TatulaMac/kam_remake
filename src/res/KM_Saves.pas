@@ -77,6 +77,10 @@ type
     fSaves: array of TKMSaveInfo;
     fSortMethod: TKMSavesSortMethod;
     fCriticalSection: TCriticalSection;
+    {$IFDEF FPC}
+    fLockOwner: TThreadID; // Unix mutexes fail on unlocking a mutex we do not own,
+    fLockDepth: Integer;   // but the menus call Unlock twice ("Double call Unlock should not harm")
+    {$ENDIF}
     fScanner: TKMSavesScanner;
     fScanning: Boolean;
     fScanFinished: Boolean;
@@ -379,11 +383,28 @@ end;
 procedure TKMSavesCollection.Lock;
 begin
   fCriticalSection.Enter;
+  {$IFDEF FPC}
+  if fLockOwner = GetCurrentThreadId then
+    Inc(fLockDepth)
+  else
+  begin
+    fLockOwner := GetCurrentThreadId;
+    fLockDepth := 1;
+  end;
+  {$ENDIF}
 end;
 
 
 procedure TKMSavesCollection.Unlock;
 begin
+  {$IFDEF FPC}
+  // Ignore Unlock without a matching Lock in this thread (raises EThreadError on Unix)
+  if (fLockDepth = 0) or (fLockOwner <> GetCurrentThreadId) then
+    Exit;
+  Dec(fLockDepth);
+  if fLockDepth = 0 then
+    fLockOwner := TThreadID(0);
+  {$ENDIF}
   fCriticalSection.Leave;
 end;
 
