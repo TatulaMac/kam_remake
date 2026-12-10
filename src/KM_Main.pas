@@ -215,7 +215,7 @@ end;
 
 
 // Assertion error handler
-procedure CustomAssertErrorHandler(const Message, Filename: string; LineNumber: Integer; ErrorAddr: Pointer);
+procedure CustomAssertErrorHandler(const Message, Filename: {$IFDEF FPC}ShortString{$ELSE}string{$ENDIF}; LineNumber: Integer; ErrorAddr: Pointer); // FPC TAssertErrorProc uses ShortString
 var
   fileNameOnly: string;
 begin
