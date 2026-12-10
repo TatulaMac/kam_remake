@@ -508,7 +508,11 @@ end;
 
 function TZSeconds: Integer; inline;
 begin
+  {$IF FPC_FULLVERSION >= 30200} // KaM: unixutil.TZSeconds was removed in FPC 3.2
+  Result := -GetLocalTimeOffset * 60;
+  {$ELSE}
   Result := unixutil.TZSeconds;
+  {$IFEND}
 end;
 
 {$ENDIF}
