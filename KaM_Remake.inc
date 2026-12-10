@@ -24,7 +24,7 @@
 // Lazarus compiler specific settings
 {$IFDEF FPC}
   // Set FPC to work in Delphi mode
-  {$IFDEF ANDROID}
+  {$IF DEFINED(ANDROID) OR DEFINED(DARWIN)}
     // Android port: string = UnicodeString, same as in Delphi (scripting, saves and UI code rely on that)
     {$MODE DelphiUnicode}
   {$ELSE}
