@@ -107,3 +107,6 @@ SavesCMP/
 # Android port: local toolchain and macOS junk
 /toolchain
 .DS_Store
+
+# macOS build output
+/build/

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lazarus project for the native macOS (Cocoa, aarch64) build. Windows builds keep using KaM_Remake.lpi / .dproj. -->
+<CONFIG>
+  <ProjectOptions>
+    <Version Value="12"/>
+    <PathDelim Value="/"/>
+    <General>
+      <Flags>
+        <MainUnitHasUsesSectionForAllUnits Value="False"/>
+        <MainUnitHasCreateFormStatements Value="False"/>
+        <MainUnitHasTitleStatement Value="False"/>
+        <CompatibilityMode Value="True"/>
+      </Flags>
+      <Title Value="KaM Remake"/>
+    </General>
+    <BuildModes Count="1" Active="Default">
+      <Item1 Name="Default" Default="True"/>
+    </BuildModes>
+    <RequiredPackages Count="2">
+      <Item1>
+        <PackageName Value="LazOpenGLContext"/>
+      </Item1>
+      <Item2>
+        <PackageName Value="LCL"/>
+      </Item2>
+    </RequiredPackages>
+    <Units Count="1">
+      <Unit0>
+        <Filename Value="KaM_Remake.lpr"/>
+        <IsPartOfProject Value="True"/>
+      </Unit0>
+    </Units>
+  </ProjectOptions>
+  <CompilerOptions>
+    <Version Value="11"/>
+    <PathDelim Value="/"/>
+    <Target>
+      <Filename Value="build/macos/KaM_Remake"/>
+    </Target>
+    <SearchPaths>
+      <IncludeFiles Value=".;src;src/ext;src/ext/LNet;src/ext/pascalscript_submodule/Source;src/ext/OggVorbis;src/ai;src/ai/newAI;src/common;src/game;src/gui/pages_game;src/gui/pages_maped;src/gui/pages_maped/menu;src/gui/pages_maped/player;src/gui/pages_maped/mission;src/gui/pages_maped/terrain;src/gui/pages_maped/town;src/gui/pages_menu;src/hands;src/houses;src/gui;src/navmesh;src/net;src/net/http;src/pathfinding;src/render;src/res;src/scripting;src/terrain;src/units/actions;src/units;src/units/tasks;src/utils;src/utils/method_parser"/>
+      <OtherUnitFiles Value="src;src/ext;src/ext/LNet;src/ext/pascalscript_submodule/Source;src/ext/OggVorbis;src/ai;src/ai/newAI;src/common;src/game;src/gui/pages_game;src/gui/pages_maped;src/gui/pages_maped/menu;src/gui/pages_maped/player;src/gui/pages_maped/mission;src/gui/pages_maped/terrain;src/gui/pages_maped/town;src/gui/pages_menu;src/hands;src/houses;src/gui;src/navmesh;src/net;src/net/http;src/pathfinding;src/render;src/res;src/scripting;src/terrain;src/units/actions;src/units;src/units/tasks;src/utils;src/utils/method_parser"/>
+      <UnitOutputDirectory Value="build/macos/units"/>
+    </SearchPaths>
+    <Parsing>
+      <SyntaxOptions>
+        <SyntaxMode Value="Delphi"/>
+        <IncludeAssertionCode Value="True"/>
+        <AllowLabel Value="False"/>
+      </SyntaxOptions>
+    </Parsing>
+    <CodeGeneration>
+      <TargetCPU Value="aarch64"/>
+      <TargetOS Value="darwin"/>
+      <Checks>
+        <IOChecks Value="True"/>
+        <RangeChecks Value="True"/>
+        <OverflowChecks Value="True"/>
+      </Checks>
+    </CodeGeneration>
+    <Linking>
+      <Debugging>
+        <DebugInfoType Value="dsDwarf3"/>
+      </Debugging>
+    </Linking>
+    <Other>
+      <Verbosity>
+        <ShowHints Value="False"/>
+      </Verbosity>
+      <CompilerMessages>
+        <IgnoredMessages idx4105="True" idx4104="True" idx4056="True" idx4055="True"/>
+      </CompilerMessages>
+      <CustomOptions Value="-dDBG_SKIP_SECURE_AUTH -dBorland -dVer150 -dDelphi7 -dCompiler6_Up -dPUREPASCAL -WM11.0 -k-framework -kOpenGL"/>
+    </Other>
+  </CompilerOptions>
+</CONFIG>
