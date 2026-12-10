@@ -119,7 +119,8 @@ uses
   KM_Music,
   KM_Log, KM_CommonUtils, KM_Points, KM_DevPerfLog,
   KM_CommonExceptions,
-  KromShellUtils, KM_MapTypes;
+  KromShellUtils, KM_MapTypes
+  {$IFDEF DARWIN}, KM_MacDataDir{$ENDIF};
 
 
 const
@@ -145,7 +146,8 @@ begin
 
 
   // Try to write a file into the game folder and raise an error in case we can not
-  tryWriteIntoGameFolder();
+  // macOS: game folder is chosen in Start (it is not next to the executable inside the .app bundle)
+  {$IFNDEF DARWIN}tryWriteIntoGameFolder();{$ENDIF}
 
   fGameTickInterval := 100;
 
@@ -258,7 +260,13 @@ begin
 
   time := TimeGet;
 
+  {$IFDEF DARWIN}
+  ExeDir := MacFindGameDir;
+  if ExeDir = '' then
+    Halt(0); // User cancelled the game folder dialog
+  {$ELSE}
   ExeDir := ExtractFilePath(ParamStr(0));
+  {$ENDIF}
 
   // Set custom AssertErrorhandler to avoid dev paths in the error messages, which could be seen by players
   AssertErrorProc := @CustomAssertErrorHandler;
