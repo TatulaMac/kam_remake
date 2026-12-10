@@ -453,6 +453,9 @@ interface
 {$ENDIF}
 
 // detecting Linux
+{$IFDEF DARWIN}         // macOS: same plain dlopen/dlsym path as Android (no X11/GLX), GL from OpenGL.framework
+  {$DEFINE DGL_ANDROID}
+{$ENDIF}
 {$IFDEF ANDROID}        // Android: GL is provided by gl4es, no X11/GLX
   {$DEFINE DGL_ANDROID}
 {$ELSE}
@@ -12902,8 +12905,9 @@ const
   GLU_LIBNAME = 'GLU32.dll';
 {$ELSE}
   {$IFDEF darwin}
-    OPENGL_LIBNAME = 'libGL.dylib';
-    GLU_LIBNAME = 'libGLU.dylib';
+    // libGL/libGLU.dylib are not in the default dyld search path; GLU lives inside OpenGL.framework too
+    OPENGL_LIBNAME = '/System/Library/Frameworks/OpenGL.framework/OpenGL';
+    GLU_LIBNAME = '/System/Library/Frameworks/OpenGL.framework/OpenGL';
   {$ELSE}
     OPENGL_LIBNAME = {$IFDEF ANDROID}'libGL.so'{$ELSE}'libGL.so.1'{$ENDIF};
     GLU_LIBNAME = {$IFDEF ANDROID}'libGLU.so'{$ELSE}'libGLU.so.1'{$ENDIF};
