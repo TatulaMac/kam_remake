@@ -328,12 +328,12 @@ end;
 
 
 procedure TKMRender.SaveBufferToFile(aUseFBOBuffer: Boolean; var aWidth, aHeight: Integer; var aPixelData: TKMCardinalArray);
-{$IFDEF WDC}
+{$IF DEFINED(WDC) OR DEFINED(DARWIN)}
 var
   I, K: Integer;
-{$ENDIF}
+{$IFEND}
 begin
-{$IFDEF WDC}
+{$IF DEFINED(WDC) OR DEFINED(DARWIN)}
   aWidth := ScreenX;
   aHeight := ScreenY;
 
@@ -359,7 +359,7 @@ begin
   for i := 0 to (aHeight div 2) - 1 do
     for K := 0 to aWidth - 1 do
       SwapInt(aPixelData[i * aWidth + K], aPixelData[((aHeight - 1) - i) * aWidth + K]);
-{$ENDIF}
+{$IFEND}
 end;
 
 

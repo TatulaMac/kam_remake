@@ -1299,7 +1299,7 @@ begin
   if aFilename = '' then
   begin
     strDate := FormatDateTime('yyyy-mm-dd hh-nn-ss', Now); //2007-12-23 15-24-33
-    fileName := ExeDir + 'screenshots\KaM Remake ' + strDate + '.jpeg';
+    fileName := ExeDir + 'screenshots' + PathDelim + 'KaM Remake ' + strDate + '.jpeg';
   end
   else
     fileName := aFilename;
