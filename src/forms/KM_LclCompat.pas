@@ -66,6 +66,7 @@ type
     // Child category panels, top to bottom (rebuilt on every access)
     property Panels: TList read GetPanels;
   published
+    property DoubleBuffered;
     property HeaderFont: TFont read fHeaderFont write SetHeaderFont;
     property HeaderHeight: Integer read fHeaderHeight write fHeaderHeight default 24;
     property HeaderStyle: TCategoryHeaderStyle read fHeaderStyle write fHeaderStyle default hsThemed;

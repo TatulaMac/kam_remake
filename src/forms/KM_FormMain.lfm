@@ -106,7 +106,6 @@ object FormMain: TFormMain
         Height = 85
         Caption = 'Debug Font'
         Columns = 2
-        Ctl3D = True
         ItemIndex = 7
         Items.Strings = (
           'fntAntiqua'
@@ -117,7 +116,6 @@ object FormMain: TFormMain
           'fntOutline'
           'fntArial'
           'fntMonospaced')
-        ParentCtl3D = False
         TabOrder = 1
         OnClick = ControlsUpdate
         OnExit = radioGroupExit
@@ -672,10 +670,8 @@ object FormMain: TFormMain
         Top = 5
         Width = 45
         Height = 22
-        Ctl3D = True
         MaxValue = 9999999
         MinValue = 0
-        ParentCtl3D = False
         TabOrder = 20
         Value = 0
         OnChange = ControlsUpdate
@@ -872,11 +868,9 @@ object FormMain: TFormMain
           Hint = 
             'Game'#39's whole map will be saved to the image file in the '#39'screens' +
             'hots'#39' folder'
-          Ctl3D = True
           Enabled = False
           MaxValue = 10200
           MinValue = 768
-          ParentCtl3D = False
           TabOrder = 0
           Value = 5100
           OnChange = ControlsUpdate
@@ -1499,10 +1493,8 @@ object FormMain: TFormMain
         Top = 28
         Width = 90
         Height = 22
-        Ctl3D = True
         MaxValue = 9999999
         MinValue = 0
-        ParentCtl3D = False
         TabOrder = 2
         Value = 0
         OnChange = ControlsUpdate
@@ -1512,10 +1504,8 @@ object FormMain: TFormMain
         Top = 52
         Width = 90
         Height = 22
-        Ctl3D = True
         MaxValue = 9999999
         MinValue = 0
-        ParentCtl3D = False
         TabOrder = 3
         Value = 0
         OnChange = ControlsUpdate
@@ -1525,10 +1515,8 @@ object FormMain: TFormMain
         Top = 76
         Width = 90
         Height = 22
-        Ctl3D = True
         MaxValue = 2147483647
         MinValue = 0
-        ParentCtl3D = False
         TabOrder = 4
         Value = 0
         OnChange = ControlsUpdate

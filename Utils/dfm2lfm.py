@@ -14,6 +14,7 @@ import sys
 DROP = {
     'ExplicitLeft', 'ExplicitTop', 'ExplicitWidth', 'ExplicitHeight',
     'ParentDoubleBuffered', 'TextHeight', 'ThumbLength', 'StyleElements', 'StyleName',
+    'Ctl3D', 'ParentCtl3D',
 }
 
 
