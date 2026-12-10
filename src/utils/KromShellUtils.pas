@@ -69,7 +69,7 @@ end;
 
 
 function BrowseURL(const aURL: string): Boolean;
-{$IFDEF FPC}
+{$IF DEFINED(FPC) AND NOT DEFINED(DARWIN)}
 var
   v: THTMLBrowserHelpViewer;
   BrowserPath, BrowserParams: string;
@@ -86,7 +86,12 @@ begin
       Result := True;
   {$ENDIF}
 
-  {$IFDEF FPC}
+  {$IFDEF DARWIN}
+  // macOS: LCL OpenURL uses the system default browser (NSWorkspace)
+  Result := OpenURL(aURL);
+  {$ENDIF}
+
+  {$IF DEFINED(FPC) AND NOT DEFINED(DARWIN)}
   v:=THTMLBrowserHelpViewer.Create(nil);
   try
     v.FindDefaultBrowser(BrowserPath,BrowserParams);
