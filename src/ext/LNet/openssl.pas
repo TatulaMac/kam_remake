@@ -1297,6 +1297,11 @@ end;
 
 function InitSSLInterface: Boolean;
 begin
+  {$IFDEF DARWIN}
+  // KaM: macOS aborts processes that dlopen an unversioned libcrypto ("loading libcrypto in an unsafe way").
+  // The game only uses plain HTTP, so OpenSSL is never loaded on macOS.
+  Exit(False);
+  {$ENDIF}
     if not IsSSLloaded then
     begin
       SSLLibHandle := LoadLib(DLLSSLName);
