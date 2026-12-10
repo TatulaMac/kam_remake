@@ -11,7 +11,7 @@ uses
   KM_WindowParams,
   KM_GameAppSettings
   {$IFDEF FPC}
-  , Types
+  , Types, SysUtils
   {$ENDIF}
   ;
 
@@ -43,6 +43,7 @@ type
     procedure DoActivate(Sender: TObject);
     procedure DoDeactivate(Sender: TObject);
     procedure DoIdle(Sender: TObject; var Done: Boolean);
+    {$IFDEF FPC}procedure DoException(Sender: TObject; E: Exception);{$ENDIF}
 
     function GetRenderInterval: Cardinal;
     function ForcedRenderRequired: Boolean;
@@ -103,7 +104,7 @@ var
 
 implementation
 uses
-  Classes, SysUtils, SysConst, StrUtils, Math,
+  Classes, {$IFNDEF FPC}SysUtils,{$ENDIF} SysConst, StrUtils, Math, // FPC: SysUtils is in interface uses
   Forms,
   {$IF DEFINED(MSWindows)}
   MMSystem,
@@ -146,8 +147,14 @@ begin
 
 
   // Try to write a file into the game folder and raise an error in case we can not
-  // macOS: game folder is chosen in Start (it is not next to the executable inside the .app bundle)
-  {$IFNDEF DARWIN}tryWriteIntoGameFolder();{$ENDIF}
+  {$IFDEF DARWIN}
+  // macOS: game folder is not next to the executable inside the .app bundle, choose it before forms are created
+  ExeDir := MacFindGameDir;
+  if ExeDir = '' then
+    Halt(0); // User cancelled the game folder dialog
+  {$ELSE}
+  tryWriteIntoGameFolder();
+  {$ENDIF}
 
   fGameTickInterval := 100;
 
@@ -173,6 +180,26 @@ begin
   fFormMain.cpPerfLogs.Hide;
   {$ENDIF}
 end;
+
+
+{$IFDEF FPC}
+// Log unhandled exceptions with backtrace (no madExcept under FPC), then show the standard LCL dialog
+procedure TKMMain.DoException(Sender: TObject; E: Exception);
+var
+  I: Integer;
+  txt: string;
+begin
+  txt := 'Unhandled exception ' + E.ClassName + ': ' + E.Message + sLineBreak
+       + '  image ref ' + HexStr(PtrUInt(@InitProc), 16) + sLineBreak
+       + '  ' + BackTraceStrFunc(ExceptAddr);
+  for I := 0 to ExceptFrameCount - 1 do
+    txt := txt + sLineBreak + '  ' + BackTraceStrFunc(ExceptFrames[I]);
+  WriteLn(StdErr, txt);
+  if gLog <> nil then
+    gLog.AddTime(txt);
+  Application.ShowException(E);
+end;
+{$ENDIF}
 
 
 destructor TKMMain.Destroy;
@@ -260,11 +287,7 @@ begin
 
   time := TimeGet;
 
-  {$IFDEF DARWIN}
-  ExeDir := MacFindGameDir;
-  if ExeDir = '' then
-    Halt(0); // User cancelled the game folder dialog
-  {$ELSE}
+  {$IFNDEF DARWIN} // macOS: ExeDir is set in Create
   ExeDir := ExtractFilePath(ParamStr(0));
   {$ENDIF}
 
@@ -345,6 +368,7 @@ begin
   gSystem := TKMSystem.Create(fFormMain.Handle);
 
   Application.OnIdle := DoIdle;
+  {$IFDEF FPC}Application.OnException := DoException;{$ENDIF}
   Application.OnActivate := DoActivate;
   Application.OnDeactivate := DoDeactivate;
   Application.OnRestore := DoRestore; //OnActivate seems to happen at the wrong times, OnRestore happens when alt-tabbing back in full screen mode
