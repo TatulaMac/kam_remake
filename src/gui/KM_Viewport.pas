@@ -5,7 +5,7 @@ uses
   {$IFDEF MSWINDOWS} Windows, {$ENDIF}
   KM_CommonClasses, KM_CommonTypes, KM_Points
   {$IFDEF Unix}
-  , Mouse
+  , {$IFDEF DARWIN}Controls{$ELSE}Mouse{$ENDIF} // FPC 'Mouse' unit is the text console mouse (always 0,0 on macOS)
   {$ENDIF}
   {$IFDEF FPC}
   {$IFDEF Unix}
@@ -407,8 +407,12 @@ begin
     if not Windows.GetCursorPos(mousePos) then Exit;
   {$ENDIF}
   {$IFDEF Unix}
+    {$IFDEF DARWIN}
+    MousePos := Controls.Mouse.CursorPos; // Screen coordinates, same space as Screen.Monitors
+    {$ELSE}
     MousePos.X := GetMouseX;
     MousePos.Y := GetMouseY;
+    {$ENDIF}
   {$ENDIF}
   if not gMain.GetScreenBounds(screenBounds) then Exit;
 
