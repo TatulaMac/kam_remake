@@ -744,7 +744,12 @@ begin
   if FSocketType = SOCK_STREAM then
     Result := Sockets.fpSend(FHandle, @aData, aSize, LMSG)
   else
+  begin
+    // KaM: BSD/macOS kernels reject sendto with addrlen <> sizeof(sockaddr_in) for IPv4 (EINVAL),
+    // SizeOf(FPeerAddress) is the size of the IPv6 variant of the union
+    AddressLength := GetIPAddressLength;
     Result := sockets.fpsendto(FHandle, @aData, aSize, LMSG, @FPeerAddress, AddressLength);
+  end;
 end;
 
 function TLSocket.DoGet(out aData; const aSize: Integer): Integer;
