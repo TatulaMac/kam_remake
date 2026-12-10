@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'org.kamremake.android'
+    compileSdk 36
+    ndkVersion '29.0.13599879'
+
+    defaultConfig {
+        applicationId 'org.kamremake.android'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0-r16397'
+        ndk { abiFilters 'arm64-v8a' }
+        externalNativeBuild { cmake { cFlags '-Wall' } }
+    }
+
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+
+    buildTypes {
+        debug { debuggable true }
+        release {
+            // R8: shrink and obfuscate Java/Kotlin code, drop unused resources
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    packaging {
+        jniLibs { useLegacyPackaging true }
+        // Kotlin metadata pulled in by libVLC is not needed at runtime
+        resources { excludes += ['kotlin/**', '**/*.kotlin_builtins', 'META-INF/*.version', 'META-INF/*.kotlin_module'] }
+    }
+
+    // Optional: bundle the game data into the APK (-Pkam.bundleData=true), extracted on first launch.
+    // build_apk.sh prepares build/bundle/kamdata with links to the KaM Remake data folders
+    if (project.hasProperty('kam.bundleData') && project.property('kam.bundleData') == 'true') {
+        sourceSets { main { assets.srcDirs += "${rootDir}/build/bundle" } }
+    }
+    androidResources {
+        // Already compressed game files are stored as is; maps, scripts, WAV etc. are deflated (lossless)
+        noCompress 'rxx', 'rxa', 'avi', 'mp4', 'mp2', 'mp3', 'ogg', 'png', 'pdf'
+        // libVLC assets not used by the game: Lua playlist/meta scripts, HRTF data
+        ignoreAssetsPattern '!lua:!hrtfs:!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+}
+
+dependencies {
+    // Same video engine as the Windows version of KaM Remake (VLC), plays the original AVI intros
+    implementation 'org.videolan.android:libvlc-all:3.7.7'
+    implementation 'androidx.core:core:1.13.1'
+}
