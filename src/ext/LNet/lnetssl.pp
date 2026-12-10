@@ -627,8 +627,12 @@ begin
 end;
 
 initialization
+  // KaM: on macOS, FPC openssl probes an unversioned libcrypto.dylib, and macOS aborts the process
+  // ("loading libcrypto in an unsafe way"). The game uses plain HTTP only, so do not load OpenSSL at startup.
+  {$IFNDEF DARWIN}
   SslLibraryInit;
   SslLoadErrorStrings;
+  {$ENDIF}
 
 finalization
   DestroySSLInterface;
