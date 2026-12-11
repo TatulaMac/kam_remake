@@ -244,7 +244,40 @@ uses
   Math, StrUtils,
   KM_NetConsts, KM_Sound, KM_Log, KM_CommonUtils, KM_HandsCollection, KM_Hand,
   KM_System, KM_GameApp, KM_GameSettings,
-  KM_Resource, KM_ResSound, KM_ResTexts, KM_NetworkUtils;
+  KM_Resource, KM_ResSound, KM_ResTexts, KM_NetworkUtils
+  {$IFDEF DARWIN}, Sockets{$ENDIF};
+
+
+{$IFDEF DARWIN}
+// The host joins its own server at 127.0.0.1. For the lobby show the address that other computers
+// on the LAN must use instead: the local IPv4 of the default route (UDP connect sends nothing)
+function MacLocalIPv4: string;
+var
+  s: LongInt;
+  addr, local: TInetSockAddr;
+  len: TSockLen;
+begin
+  Result := '';
+  s := fpSocket(AF_INET, SOCK_DGRAM, 0);
+  if s < 0 then Exit;
+  try
+    FillChar(addr, SizeOf(addr), 0);
+    addr.sin_len := SizeOf(addr);
+    addr.sin_family := AF_INET;
+    addr.sin_port := htons(53);
+    addr.sin_addr := StrToNetAddr('192.0.2.1');
+    if fpConnect(s, @addr, SizeOf(addr)) <> 0 then Exit;
+    FillChar(local, SizeOf(local), 0);
+    len := SizeOf(local);
+    if fpGetSockName(s, @local, @len) <> 0 then Exit;
+    Result := NetAddrToStr(local.sin_addr);
+    if Result = '0.0.0.0' then
+      Result := '';
+  finally
+    CloseSocket(s);
+  end;
+end;
+{$ENDIF}
 
 
 { TKMNetworking }
@@ -2721,8 +2754,19 @@ end;
 
 
 function TKMNetworking.GetFullServerName: string;
+{$IFDEF DARWIN}
+var
+  addr: string;
+{$ENDIF}
 begin
+  {$IFDEF DARWIN}
+  addr := fServerAddress;
+  if (addr = '127.0.0.1') and (MacLocalIPv4 <> '') then
+    addr := MacLocalIPv4;
+  Result := Format('%s #%d  %s : %d', [fServerName, fRoomToJoin + 1, addr, fServerPort]);
+  {$ELSE}
   Result := Format('%s #%d  %s : %d', [fServerName, fRoomToJoin + 1, fServerAddress, fServerPort]);
+  {$ENDIF}
 end;
 
 
