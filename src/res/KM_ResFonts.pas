@@ -161,6 +161,7 @@ uses
   {$IFDEF FPC} zstream, {$ENDIF}
   {$IFDEF WDC} ZLib, {$ENDIF}
   KM_Defaults, KM_IoPNG,
+  {$IFDEF DARWIN} KM_MacHD, {$ENDIF}
   {$IFNDEF NO_OGL}
   KM_Render,
   {$ENDIF}
@@ -368,16 +369,62 @@ procedure TKMFontSpec.GenerateTextures(aTexMode: TKMTexFormat);
 var
   I: Integer;
   textureRAM: Cardinal;
+  {$IFDEF DARWIN}
+  K, N, hdW, hdH: Integer;
+  jobs: TKMHDJobArray;
+  keys: array of string;
+  hdData: TKMCardinalArray;
+  {$ENDIF}
 {$ENDIF}
 begin
   {$IFNDEF NO_OGL}
   // We can compute RAM usage along the way, it's practically free
   textureRAM := 0;
 
+  {$IFDEF DARWIN}
+  // macOS "Smoothed font": every letter is enlarged 2x once (see KM_MacHD) and the atlas is swapped
+  // for the 2x copy. Letter coordinates are relative, so text layout does not change.
+  SetLength(keys, fAtlasCount);
+  if HDActive(hoFonts) then
+  begin
+    SetLength(jobs, 0);
+    for I := 0 to fAtlasCount - 1 do
+      if (fAtlases[I].TexID = 0) and (Length(fAtlases[I].TexData) <> 0) then
+      begin
+        N := Length(jobs);
+        SetLength(jobs, N + 1);
+        jobs[N].Width := fTexSizeX;
+        jobs[N].Height := fTexSizeY;
+        jobs[N].IsMask := False;
+        jobs[N].Data := fAtlases[I].TexData;
+        for K := 0 to High(Word) do
+          if (Used[K] <> 0) and (Letters[K].AtlasId = I) and (Letters[K].Width * Letters[K].Height > 0) then
+          begin
+            SetLength(jobs[N].Rects, Length(jobs[N].Rects) + 1);
+            with jobs[N].Rects[High(jobs[N].Rects)] do
+            begin
+              X := Round(Letters[K].u1 * fTexSizeX);
+              Y := Round(Letters[K].v1 * fTexSizeY);
+              W := Min(Letters[K].Width, fTexSizeX - X);
+              H := Min(Letters[K].Height, fTexSizeY - Y);
+            end;
+          end;
+        jobs[N].Key := HDAtlasKey('Font' + IntToStr(Ord(fFont)), False, fTexSizeX, fTexSizeY, jobs[N].Data);
+        keys[I] := jobs[N].Key;
+      end;
+    HDGenerate('Font' + IntToStr(Ord(fFont)), jobs, nil);
+  end;
+  {$ENDIF}
+
   for I := 0 to fAtlasCount - 1 do
     if fAtlases[I].TexID = 0 then //Don't load atlases twice if switching from minimal to full
       if Length(fAtlases[I].TexData) <> 0 then
       begin
+        {$IFDEF DARWIN}
+        if (keys[I] <> '') and HDLoad(keys[I], hdW, hdH, hdData) then
+          fAtlases[I].TexID := TKMRender.GenTexture(hdW, hdH, @hdData[0], aTexMode, ftNearest, ftNearest)
+        else
+        {$ENDIF}
         fAtlases[I].TexID := TKMRender.GenTexture(fTexSizeX, fTexSizeY, @fAtlases[I].TexData[0], aTexMode, ftNearest, ftNearest);
         Inc(textureRAM, fTexSizeX * fTexSizeY * TEX_FORMAT_SIZE[aTexMode]);
       end

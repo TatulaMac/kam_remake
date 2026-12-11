@@ -66,6 +66,7 @@ type
         CheckBox_ShadowQuality: TKMCheckBox;
         {$IFDEF DARWIN}
         CheckBox_Upscale: TKMCheckBox; // macOS: AI upscaled textures (KM_MacHD)
+        CheckBox_SmoothFont: TKMCheckBox; // macOS: AI smoothed font (KM_MacHD)
         {$ENDIF}
         TrackBar_Brightness: TKMTrackBar;
       Panel_Video: TKMPanel;
@@ -318,6 +319,10 @@ begin
       CheckBox_Upscale := TKMCheckBox.Create(Panel_GFX, 10, top, 260, 20, HDText(htOption, gGameSettings.Locale), fntMetal);
       CheckBox_Upscale.Hint := HDText(htHint, gGameSettings.Locale);
       CheckBox_Upscale.OnClick := Change;
+      Inc(top, 20);
+      CheckBox_SmoothFont := TKMCheckBox.Create(Panel_GFX, 10, top, 260, 20, HDText(htFontOption, gGameSettings.Locale), fntMetal);
+      CheckBox_SmoothFont.Hint := HDText(htFontHint, gGameSettings.Locale);
+      CheckBox_SmoothFont.OnClick := Change;
       Inc(top, 20);
       {$ENDIF}
     end;
@@ -618,6 +623,7 @@ begin
     CheckBox_ShadowQuality.Checked := gGameSettings.GFX.AlphaShadows;
     {$IFDEF DARWIN}
     CheckBox_Upscale.Checked := HDSavedSetting;
+    CheckBox_SmoothFont.Checked := HDSavedSetting(hoFonts);
     {$ENDIF}
 
     Button_VideoTest.Enabled       := gGameSettings.Video.Enabled;
@@ -723,6 +729,14 @@ begin
         MessageDlg(HDText(htRestartOn, gGameSettings.Locale), mtInformation, [mbOK], 0)
       else
         MessageDlg(HDText(htRestartOff, gGameSettings.Locale), mtInformation, [mbOK], 0);
+    end;
+    if Sender = CheckBox_SmoothFont then
+    begin
+      HDSaveSetting(CheckBox_SmoothFont.Checked, hoFonts);
+      if CheckBox_SmoothFont.Checked then
+        MessageDlg(HDText(htFontRestartOn, gGameSettings.Locale), mtInformation, [mbOK], 0)
+      else
+        MessageDlg(HDText(htFontRestartOff, gGameSettings.Locale), mtInformation, [mbOK], 0);
     end;
     {$ENDIF}
 

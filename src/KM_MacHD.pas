@@ -13,6 +13,7 @@ unit KM_MacHD;
 // The game then uploads the 2x atlases. Texture coordinates are relative to the atlas size,
 // so the drawing code does not change. With HD the GL view renders at Retina resolution.
 //
+// The game fonts can be smoothed the same way (SmoothFonts.txt).
 // The switch is stored in ~/Library/Application Support/KaM Remake/UpscaledTextures.txt and is
 // applied at the next start: HDActive stays the same while the game runs.
 interface
@@ -33,13 +34,16 @@ type
   end;
   TKMHDJobArray = array of TKMHDJob;
 
-  TKMHDText = (htOption, htHint, htRestartOn, htRestartOff);
+  TKMHDText = (htOption, htHint, htRestartOn, htRestartOff, htFontOption, htFontHint, htFontRestartOn, htFontRestartOff);
+  TKMHDOption = (hoTextures, hoFonts);
 
   // True when upscaled textures are used in this session
-  function HDActive: Boolean;
+  function HDActive(aOption: TKMHDOption = hoTextures): Boolean;
+  // Retina rendering is needed by both options
+  function HDRetina: Boolean;
   // The saved switch (applied at the next start)
-  function HDSavedSetting: Boolean;
-  procedure HDSaveSetting(aOn: Boolean);
+  function HDSavedSetting(aOption: TKMHDOption = hoTextures): Boolean;
+  procedure HDSaveSetting(aOn: Boolean; aOption: TKMHDOption = hoTextures);
 
   function HDAtlasKey(const aPack: string; aIsMask: Boolean; aWidth, aHeight: Integer; const aData: TKMCardinalArray): string;
   // Makes the cache files of all jobs that are not cached yet
@@ -69,8 +73,8 @@ type
   TSingles = array of Single;
 
 var
-  fActiveRead: Boolean = False;
-  fActive: Boolean = False;
+  fActiveRead: array [TKMHDOption] of Boolean = (False, False);
+  fActive: array [TKMHDOption] of Boolean = (False, False);
   fLock: TCriticalSection;
 
 
@@ -86,22 +90,24 @@ begin
 end;
 
 
-function SettingFile: string;
+function SettingFile(aOption: TKMHDOption): string;
+const
+  FILE_NAME: array [TKMHDOption] of string = ('UpscaledTextures.txt', 'SmoothFonts.txt');
 begin
-  Result := SupportDir + 'UpscaledTextures.txt';
+  Result := SupportDir + FILE_NAME[aOption];
 end;
 
 
-function HDSavedSetting: Boolean;
+function HDSavedSetting(aOption: TKMHDOption = hoTextures): Boolean;
 var
   sl: TStringList;
 begin
   Result := False;
-  if not FileExists(SettingFile) then Exit;
+  if not FileExists(SettingFile(aOption)) then Exit;
   sl := TStringList.Create;
   try
     try
-      sl.LoadFromFile(SettingFile);
+      sl.LoadFromFile(SettingFile(aOption));
       Result := (sl.Count > 0) and (Trim(sl[0]) = '1');
     except
       Result := False;
@@ -112,7 +118,7 @@ begin
 end;
 
 
-procedure HDSaveSetting(aOn: Boolean);
+procedure HDSaveSetting(aOn: Boolean; aOption: TKMHDOption = hoTextures);
 var
   sl: TStringList;
 begin
@@ -121,7 +127,7 @@ begin
   try
     if aOn then sl.Add('1') else sl.Add('0');
     try
-      sl.SaveToFile(SettingFile);
+      sl.SaveToFile(SettingFile(aOption));
     except
       on E: Exception do
         gLog.AddTime('HD: cannot save the setting: ' + E.Message);
@@ -132,14 +138,20 @@ begin
 end;
 
 
-function HDActive: Boolean;
+function HDActive(aOption: TKMHDOption = hoTextures): Boolean;
 begin
-  if not fActiveRead then
+  if not fActiveRead[aOption] then
   begin
-    fActive := HDSavedSetting;
-    fActiveRead := True;
+    fActive[aOption] := HDSavedSetting(aOption);
+    fActiveRead[aOption] := True;
   end;
-  Result := fActive;
+  Result := fActive[aOption];
+end;
+
+
+function HDRetina: Boolean;
+begin
+  Result := HDActive(hoTextures) or HDActive(hoFonts);
 end;
 
 
@@ -799,115 +811,227 @@ const
     (Code: 'eng'; T: ('Upscaled textures',
       'Game graphics enlarged 2x by AI (Real-ESRGAN). Requires a restart.',
       'Upscaled textures will be used after restarting the game. On the next start the textures are upscaled first, which can take several minutes. They are stored in Application Support and reused later.',
-      'The original textures will be used after restarting the game.')),
+      'The original textures will be used after restarting the game.',
+      'Smoothed font',
+      'Game font enlarged 2x and smoothed by AI (Real-ESRGAN). Requires a restart.',
+      'The smoothed font will be used after restarting the game. On the next start the font is smoothed first, which can take a moment.',
+      'The original pixel font will be used after restarting the game.')),
     (Code: 'cze'; T: ('Upscalované textury',
       'Herní grafika zvětšená 2× pomocí AI (Real-ESRGAN). Vyžaduje restart hry.',
       'Upscalované textury se použijí po restartu hry. Při příštím spuštění se textury nejprve zvětší, což může trvat několik minut. Uloží se do Application Support a příště se použijí znovu.',
-      'Po restartu hry se použijí původní textury.')),
+      'Po restartu hry se použijí původní textury.',
+      'Vyhlazené písmo',
+      'Herní písmo zvětšené 2× a vyhlazené pomocí AI (Real-ESRGAN). Vyžaduje restart hry.',
+      'Vyhlazené písmo se použije po restartu hry. Při příštím spuštění se písmo nejprve vyhladí, což může chvíli trvat.',
+      'Po restartu hry se použije původní pixelové písmo.')),
     (Code: 'svk'; T: ('Upscalované textúry',
       'Herná grafika zväčšená 2× pomocou AI (Real-ESRGAN). Vyžaduje reštart hry.',
       'Upscalované textúry sa použijú po reštarte hry. Pri ďalšom spustení sa textúry najprv zväčšia, čo môže trvať niekoľko minút. Uložia sa do Application Support a nabudúce sa použijú znova.',
-      'Po reštarte hry sa použijú pôvodné textúry.')),
+      'Po reštarte hry sa použijú pôvodné textúry.',
+      'Vyhladené písmo',
+      'Herné písmo zväčšené 2× a vyhladené pomocou AI (Real-ESRGAN). Vyžaduje reštart hry.',
+      'Vyhladené písmo sa použije po reštarte hry. Pri ďalšom spustení sa písmo najprv vyhladí, čo môže chvíľu trvať.',
+      'Po reštarte hry sa použije pôvodné pixelové písmo.')),
     (Code: 'ger'; T: ('Hochskalierte Texturen',
       'Spielgrafik per KI (Real-ESRGAN) 2× vergrößert. Erfordert einen Neustart.',
       'Die hochskalierten Texturen werden nach einem Neustart des Spiels verwendet. Beim nächsten Start werden die Texturen zuerst vergrößert, was einige Minuten dauern kann. Sie werden in Application Support gespeichert und später wiederverwendet.',
-      'Nach einem Neustart des Spiels werden die Originaltexturen verwendet.')),
+      'Nach einem Neustart des Spiels werden die Originaltexturen verwendet.',
+      'Geglättete Schrift',
+      'Spielschrift per KI (Real-ESRGAN) 2× vergrößert und geglättet. Erfordert einen Neustart.',
+      'Die geglättete Schrift wird nach einem Neustart des Spiels verwendet. Beim nächsten Start wird die Schrift zuerst geglättet, was einen Moment dauern kann.',
+      'Nach einem Neustart des Spiels wird die ursprüngliche Pixelschrift verwendet.')),
     (Code: 'pol'; T: ('Przeskalowane tekstury',
       'Grafika gry powiększona 2× przez AI (Real-ESRGAN). Wymaga ponownego uruchomienia.',
       'Przeskalowane tekstury zostaną użyte po ponownym uruchomieniu gry. Przy następnym uruchomieniu tekstury zostaną najpierw powiększone, co może potrwać kilka minut. Zostaną zapisane w Application Support i użyte ponownie.',
-      'Po ponownym uruchomieniu gry zostaną użyte oryginalne tekstury.')),
+      'Po ponownym uruchomieniu gry zostaną użyte oryginalne tekstury.',
+      'Wygładzona czcionka',
+      'Czcionka gry powiększona 2× i wygładzona przez AI (Real-ESRGAN). Wymaga ponownego uruchomienia.',
+      'Wygładzona czcionka zostanie użyta po ponownym uruchomieniu gry. Przy następnym uruchomieniu czcionka zostanie najpierw wygładzona, co może chwilę potrwać.',
+      'Po ponownym uruchomieniu gry zostanie użyta oryginalna czcionka pikselowa.')),
     (Code: 'fre'; T: ('Textures agrandies',
       'Graphismes agrandis 2× par IA (Real-ESRGAN). Nécessite un redémarrage.',
       'Les textures agrandies seront utilisées après le redémarrage du jeu. Au prochain démarrage, les textures seront d''abord agrandies, ce qui peut prendre plusieurs minutes. Elles sont enregistrées dans Application Support et réutilisées ensuite.',
-      'Les textures d''origine seront utilisées après le redémarrage du jeu.')),
+      'Les textures d''origine seront utilisées après le redémarrage du jeu.',
+      'Police lissée',
+      'Police du jeu agrandie 2× et lissée par IA (Real-ESRGAN). Nécessite un redémarrage.',
+      'La police lissée sera utilisée après le redémarrage du jeu. Au prochain démarrage, la police sera d''abord lissée, ce qui peut prendre un moment.',
+      'La police pixelisée d''origine sera utilisée après le redémarrage du jeu.')),
     (Code: 'spa'; T: ('Texturas mejoradas',
       'Gráficos ampliados 2× con IA (Real-ESRGAN). Requiere reiniciar.',
       'Las texturas mejoradas se usarán tras reiniciar el juego. En el próximo inicio primero se ampliarán las texturas, lo que puede tardar varios minutos. Se guardan en Application Support y se reutilizan después.',
-      'Tras reiniciar el juego se usarán las texturas originales.')),
+      'Tras reiniciar el juego se usarán las texturas originales.',
+      'Fuente suavizada',
+      'Fuente del juego ampliada 2× y suavizada con IA (Real-ESRGAN). Requiere reiniciar.',
+      'La fuente suavizada se usará tras reiniciar el juego. En el próximo inicio primero se suavizará la fuente, lo que puede tardar un momento.',
+      'Tras reiniciar el juego se usará la fuente pixelada original.')),
     (Code: 'ita'; T: ('Texture migliorate',
       'Grafica ingrandita 2× con IA (Real-ESRGAN). Richiede il riavvio.',
       'Le texture migliorate verranno usate dopo il riavvio del gioco. Al prossimo avvio le texture verranno prima ingrandite, il che può richiedere alcuni minuti. Vengono salvate in Application Support e riutilizzate in seguito.',
-      'Dopo il riavvio del gioco verranno usate le texture originali.')),
+      'Dopo il riavvio del gioco verranno usate le texture originali.',
+      'Carattere smussato',
+      'Carattere del gioco ingrandito 2× e smussato con IA (Real-ESRGAN). Richiede il riavvio.',
+      'Il carattere smussato verrà usato dopo il riavvio del gioco. Al prossimo avvio il carattere verrà prima smussato, il che può richiedere un momento.',
+      'Dopo il riavvio del gioco verrà usato il carattere pixel originale.')),
     (Code: 'ptb'; T: ('Texturas ampliadas',
       'Gráficos ampliados 2× por IA (Real-ESRGAN). Requer reinício.',
       'As texturas ampliadas serão usadas após reiniciar o jogo. Na próxima inicialização as texturas serão ampliadas primeiro, o que pode levar alguns minutos. Elas ficam salvas em Application Support e são reutilizadas depois.',
-      'As texturas originais serão usadas após reiniciar o jogo.')),
+      'As texturas originais serão usadas após reiniciar o jogo.',
+      'Fonte suavizada',
+      'Fonte do jogo ampliada 2× e suavizada por IA (Real-ESRGAN). Requer reinício.',
+      'A fonte suavizada será usada após reiniciar o jogo. Na próxima inicialização a fonte será suavizada primeiro, o que pode levar um momento.',
+      'A fonte pixelada original será usada após reiniciar o jogo.')),
     (Code: 'dut'; T: ('Opgeschaalde texturen',
       'Spelgraphics 2× vergroot met AI (Real-ESRGAN). Vereist een herstart.',
       'De opgeschaalde texturen worden gebruikt na het herstarten van het spel. Bij de volgende start worden de texturen eerst vergroot, wat enkele minuten kan duren. Ze worden opgeslagen in Application Support en later hergebruikt.',
-      'Na het herstarten van het spel worden de originele texturen gebruikt.')),
+      'Na het herstarten van het spel worden de originele texturen gebruikt.',
+      'Afgevlakt lettertype',
+      'Spellettertype 2× vergroot en afgevlakt met AI (Real-ESRGAN). Vereist een herstart.',
+      'Het afgevlakte lettertype wordt gebruikt na het herstarten van het spel. Bij de volgende start wordt het lettertype eerst afgevlakt, wat even kan duren.',
+      'Na het herstarten van het spel wordt het originele pixellettertype gebruikt.')),
     (Code: 'rus'; T: ('Улучшенные текстуры',
       'Графика увеличена в 2 раза с помощью ИИ (Real-ESRGAN). Нужен перезапуск.',
       'Улучшенные текстуры будут использованы после перезапуска игры. При следующем запуске текстуры сначала будут увеличены, это может занять несколько минут. Они сохраняются в Application Support и используются повторно.',
-      'После перезапуска игры будут использованы исходные текстуры.')),
+      'После перезапуска игры будут использованы исходные текстуры.',
+      'Сглаженный шрифт',
+      'Шрифт игры увеличен в 2 раза и сглажен с помощью ИИ (Real-ESRGAN). Нужен перезапуск.',
+      'Сглаженный шрифт будет использован после перезапуска игры. При следующем запуске шрифт сначала будет сглажен, это может занять некоторое время.',
+      'После перезапуска игры будет использован исходный пиксельный шрифт.')),
     (Code: 'ukr'; T: ('Покращені текстури',
       'Графіку збільшено вдвічі за допомогою ШІ (Real-ESRGAN). Потрібен перезапуск.',
       'Покращені текстури буде використано після перезапуску гри. Під час наступного запуску текстури спочатку буде збільшено, це може тривати кілька хвилин. Вони зберігаються в Application Support і використовуються повторно.',
-      'Після перезапуску гри буде використано оригінальні текстури.')),
+      'Після перезапуску гри буде використано оригінальні текстури.',
+      'Згладжений шрифт',
+      'Шрифт гри збільшено вдвічі та згладжено за допомогою ШІ (Real-ESRGAN). Потрібен перезапуск.',
+      'Згладжений шрифт буде використано після перезапуску гри. Під час наступного запуску шрифт спочатку буде згладжено, це може зайняти трохи часу.',
+      'Після перезапуску гри буде використано оригінальний піксельний шрифт.')),
     (Code: 'bel'; T: ('Палепшаныя тэкстуры',
       'Графіка павялічана ўдвая з дапамогай ШІ (Real-ESRGAN). Патрэбны перазапуск.',
       'Палепшаныя тэкстуры будуць выкарыстаны пасля перазапуску гульні. Пры наступным запуску тэкстуры спачатку будуць павялічаны, гэта можа заняць некалькі хвілін. Яны захоўваюцца ў Application Support і выкарыстоўваюцца паўторна.',
-      'Пасля перазапуску гульні будуць выкарыстаны арыгінальныя тэкстуры.')),
+      'Пасля перазапуску гульні будуць выкарыстаны арыгінальныя тэкстуры.',
+      'Згладжаны шрыфт',
+      'Шрыфт гульні павялічаны ўдвая і згладжаны з дапамогай ШІ (Real-ESRGAN). Патрэбны перазапуск.',
+      'Згладжаны шрыфт будзе выкарыстаны пасля перазапуску гульні. Пры наступным запуску шрыфт спачатку будзе згладжаны, гэта можа заняць крыху часу.',
+      'Пасля перазапуску гульні будзе выкарыстаны арыгінальны піксельны шрыфт.')),
     (Code: 'bul'; T: ('Подобрени текстури',
       'Графиката е увеличена 2× с ИИ (Real-ESRGAN). Изисква рестарт.',
       'Подобрените текстури ще се използват след рестартиране на играта. При следващото стартиране текстурите първо ще бъдат увеличени, което може да отнеме няколко минути. Те се запазват в Application Support и се използват повторно.',
-      'След рестартиране на играта ще се използват оригиналните текстури.')),
+      'След рестартиране на играта ще се използват оригиналните текстури.',
+      'Изгладен шрифт',
+      'Шрифтът на играта е увеличен 2× и изгладен с ИИ (Real-ESRGAN). Изисква рестарт.',
+      'Изгладеният шрифт ще се използва след рестартиране на играта. При следващото стартиране шрифтът първо ще бъде изгладен, което може да отнеме малко време.',
+      'След рестартиране на играта ще се използва оригиналният пикселен шрифт.')),
     (Code: 'srb'; T: ('Побољшане текстуре',
       'Графика увећана 2× помоћу ВИ (Real-ESRGAN). Потребно је поновно покретање.',
       'Побољшане текстуре ће се користити након поновног покретања игре. При следећем покретању текстуре ће прво бити увећане, што може трајати неколико минута. Чувају се у Application Support и касније се поново користе.',
-      'Након поновног покретања игре користиће се оригиналне текстуре.')),
+      'Након поновног покретања игре користиће се оригиналне текстуре.',
+      'Заглађен фонт',
+      'Фонт игре увећан 2× и заглађен помоћу ВИ (Real-ESRGAN). Потребно је поновно покретање.',
+      'Заглађен фонт ће се користити након поновног покретања игре. При следећем покретању фонт ће прво бити заглађен, што може мало потрајати.',
+      'Након поновног покретања игре користиће се оригинални пикселски фонт.')),
     (Code: 'slv'; T: ('Povečane teksture',
       'Grafika igre povečana 2× z UI (Real-ESRGAN). Zahteva ponovni zagon.',
       'Povečane teksture bodo uporabljene po ponovnem zagonu igre. Ob naslednjem zagonu bodo teksture najprej povečane, kar lahko traja nekaj minut. Shranijo se v Application Support in se nato znova uporabijo.',
-      'Po ponovnem zagonu igre bodo uporabljene izvirne teksture.')),
+      'Po ponovnem zagonu igre bodo uporabljene izvirne teksture.',
+      'Zglajena pisava',
+      'Pisava igre povečana 2× in zglajena z UI (Real-ESRGAN). Zahteva ponovni zagon.',
+      'Zglajena pisava bo uporabljena po ponovnem zagonu igre. Ob naslednjem zagonu bo pisava najprej zglajena, kar lahko traja trenutek.',
+      'Po ponovnem zagonu igre bo uporabljena izvirna pikselna pisava.')),
     (Code: 'hun'; T: ('Felskálázott textúrák',
       'MI-vel (Real-ESRGAN) 2×-re nagyított grafika. Újraindítást igényel.',
       'A felskálázott textúrák a játék újraindítása után lesznek használva. A következő indításkor a textúrák előbb felnagyításra kerülnek, ami néhány percig tarthat. Az Application Support mappába kerülnek, és később újra felhasználhatók.',
-      'A játék újraindítása után az eredeti textúrák lesznek használva.')),
+      'A játék újraindítása után az eredeti textúrák lesznek használva.',
+      'Simított betűtípus',
+      'MI-vel (Real-ESRGAN) 2×-re nagyított és simított betűtípus. Újraindítást igényel.',
+      'A simított betűtípus a játék újraindítása után lesz használva. A következő indításkor a betűtípus előbb simításra kerül, ami egy kis ideig tarthat.',
+      'A játék újraindítása után az eredeti pixeles betűtípus lesz használva.')),
     (Code: 'rom'; T: ('Texturi mărite',
       'Grafica jocului mărită 2× cu AI (Real-ESRGAN). Necesită repornire.',
       'Texturile mărite vor fi folosite după repornirea jocului. La următoarea pornire texturile vor fi mai întâi mărite, ceea ce poate dura câteva minute. Ele sunt salvate în Application Support şi refolosite ulterior.',
-      'După repornirea jocului vor fi folosite texturile originale.')),
+      'După repornirea jocului vor fi folosite texturile originale.',
+      'Font netezit',
+      'Fontul jocului mărit 2× şi netezit cu AI (Real-ESRGAN). Necesită repornire.',
+      'Fontul netezit va fi folosit după repornirea jocului. La următoarea pornire fontul va fi mai întâi netezit, ceea ce poate dura puţin.',
+      'După repornirea jocului va fi folosit fontul pixelat original.')),
     (Code: 'tur'; T: ('Yükseltilmiş dokular',
       'Oyun grafikleri yapay zekâ (Real-ESRGAN) ile 2× büyütülür. Yeniden başlatma gerekir.',
       'Yükseltilmiş dokular oyun yeniden başlatıldıktan sonra kullanılacak. Bir sonraki açılışta dokular önce büyütülecek, bu birkaç dakika sürebilir. Application Support klasörüne kaydedilir ve daha sonra yeniden kullanılır.',
-      'Oyun yeniden başlatıldıktan sonra orijinal dokular kullanılacak.')),
+      'Oyun yeniden başlatıldıktan sonra orijinal dokular kullanılacak.',
+      'Yumuşatılmış yazı tipi',
+      'Oyun yazı tipi yapay zekâ (Real-ESRGAN) ile 2× büyütülür ve yumuşatılır. Yeniden başlatma gerekir.',
+      'Yumuşatılmış yazı tipi oyun yeniden başlatıldıktan sonra kullanılacak. Bir sonraki açılışta yazı tipi önce yumuşatılacak, bu biraz sürebilir.',
+      'Oyun yeniden başlatıldıktan sonra orijinal piksel yazı tipi kullanılacak.')),
     (Code: 'swe'; T: ('Uppskalade texturer',
       'Spelgrafik förstorad 2× med AI (Real-ESRGAN). Kräver omstart.',
       'De uppskalade texturerna används efter att spelet startats om. Vid nästa start förstoras texturerna först, vilket kan ta flera minuter. De sparas i Application Support och återanvänds sedan.',
-      'Originaltexturerna används efter att spelet startats om.')),
+      'Originaltexturerna används efter att spelet startats om.',
+      'Utjämnat typsnitt',
+      'Spelets typsnitt förstorat 2× och utjämnat med AI (Real-ESRGAN). Kräver omstart.',
+      'Det utjämnade typsnittet används efter att spelet startats om. Vid nästa start utjämnas typsnittet först, vilket kan ta en stund.',
+      'Det ursprungliga pixeltypsnittet används efter att spelet startats om.')),
     (Code: 'nor'; T: ('Oppskalerte teksturer',
       'Spillgrafikk forstørret 2× med KI (Real-ESRGAN). Krever omstart.',
       'De oppskalerte teksturene brukes etter at spillet er startet på nytt. Ved neste oppstart forstørres teksturene først, noe som kan ta flere minutter. De lagres i Application Support og brukes igjen senere.',
-      'De originale teksturene brukes etter at spillet er startet på nytt.')),
+      'De originale teksturene brukes etter at spillet er startet på nytt.',
+      'Glattet skrift',
+      'Spillets skrift forstørret 2× og glattet med KI (Real-ESRGAN). Krever omstart.',
+      'Den glattede skriften brukes etter at spillet er startet på nytt. Ved neste oppstart glattes skriften først, noe som kan ta litt tid.',
+      'Den originale pikselskriften brukes etter at spillet er startet på nytt.')),
     (Code: 'fin'; T: ('Skaalatut tekstuurit',
       'Pelin grafiikka suurennettu 2× tekoälyllä (Real-ESRGAN). Vaatii uudelleenkäynnistyksen.',
       'Skaalattuja tekstuureja käytetään, kun peli käynnistetään uudelleen. Seuraavalla käynnistyskerralla tekstuurit suurennetaan ensin, mikä voi kestää useita minuutteja. Ne tallennetaan Application Supportiin ja niitä käytetään myöhemmin uudelleen.',
-      'Alkuperäisiä tekstuureja käytetään, kun peli käynnistetään uudelleen.')),
+      'Alkuperäisiä tekstuureja käytetään, kun peli käynnistetään uudelleen.',
+      'Pehmennetty fontti',
+      'Pelin fontti suurennettu 2× ja pehmennetty tekoälyllä (Real-ESRGAN). Vaatii uudelleenkäynnistyksen.',
+      'Pehmennettyä fonttia käytetään, kun peli käynnistetään uudelleen. Seuraavalla käynnistyskerralla fontti pehmennetään ensin, mikä voi kestää hetken.',
+      'Alkuperäistä pikselifonttia käytetään, kun peli käynnistetään uudelleen.')),
     (Code: 'est'; T: ('Suurendatud tekstuurid',
       'Mängugraafika suurendatud 2× tehisintellektiga (Real-ESRGAN). Vajab taaskäivitust.',
       'Suurendatud tekstuure kasutatakse pärast mängu taaskäivitamist. Järgmisel käivitamisel suurendatakse tekstuurid esmalt, mis võib võtta mitu minutit. Need salvestatakse kausta Application Support ja neid kasutatakse hiljem uuesti.',
-      'Pärast mängu taaskäivitamist kasutatakse algseid tekstuure.')),
+      'Pärast mängu taaskäivitamist kasutatakse algseid tekstuure.',
+      'Silutud font',
+      'Mängu font suurendatud 2× ja silutud tehisintellektiga (Real-ESRGAN). Vajab taaskäivitust.',
+      'Silutud fonti kasutatakse pärast mängu taaskäivitamist. Järgmisel käivitamisel silutakse font esmalt, mis võib veidi aega võtta.',
+      'Pärast mängu taaskäivitamist kasutatakse algset pikslifonti.')),
     (Code: 'lit'; T: ('Padidintos tekstūros',
       'Žaidimo grafika padidinta 2× DI (Real-ESRGAN). Reikia paleisti iš naujo.',
       'Padidintos tekstūros bus naudojamos iš naujo paleidus žaidimą. Kitą kartą paleidus tekstūros pirmiausia bus padidintos, tai gali užtrukti kelias minutes. Jos išsaugomos Application Support aplanke ir vėliau naudojamos dar kartą.',
-      'Iš naujo paleidus žaidimą bus naudojamos originalios tekstūros.')),
+      'Iš naujo paleidus žaidimą bus naudojamos originalios tekstūros.',
+      'Išlygintas šriftas',
+      'Žaidimo šriftas padidintas 2× ir išlygintas DI (Real-ESRGAN). Reikia paleisti iš naujo.',
+      'Išlygintas šriftas bus naudojamas iš naujo paleidus žaidimą. Kitą kartą paleidus šriftas pirmiausia bus išlygintas, tai gali šiek tiek užtrukti.',
+      'Iš naujo paleidus žaidimą bus naudojamas originalus pikselių šriftas.')),
     (Code: 'vie'; T: ('Họa tiết nâng cấp',
       'Đồ họa trò chơi phóng to 2× bằng AI (Real-ESRGAN). Cần khởi động lại.',
       'Họa tiết nâng cấp sẽ được dùng sau khi khởi động lại trò chơi. Lần khởi động tới, họa tiết sẽ được phóng to trước, có thể mất vài phút. Chúng được lưu trong Application Support và được dùng lại sau này.',
-      'Họa tiết gốc sẽ được dùng sau khi khởi động lại trò chơi.')),
+      'Họa tiết gốc sẽ được dùng sau khi khởi động lại trò chơi.',
+      'Phông chữ làm mịn',
+      'Phông chữ trò chơi phóng to 2× và làm mịn bằng AI (Real-ESRGAN). Cần khởi động lại.',
+      'Phông chữ làm mịn sẽ được dùng sau khi khởi động lại trò chơi. Lần khởi động tới, phông chữ sẽ được làm mịn trước, có thể mất một lúc.',
+      'Phông chữ điểm ảnh gốc sẽ được dùng sau khi khởi động lại trò chơi.')),
     (Code: 'chn'; T: ('高清纹理',
       '使用 AI（Real-ESRGAN）将游戏图形放大 2 倍。需要重启。',
       '重启游戏后将使用高清纹理。下次启动时会先放大纹理，可能需要几分钟。纹理保存在 Application Support 中，之后会重复使用。',
-      '重启游戏后将使用原始纹理。')),
+      '重启游戏后将使用原始纹理。',
+      '平滑字体',
+      '使用 AI（Real-ESRGAN）将游戏字体放大 2 倍并平滑。需要重启。',
+      '重启游戏后将使用平滑字体。下次启动时会先平滑字体，可能需要一点时间。',
+      '重启游戏后将使用原始像素字体。')),
     (Code: 'jpn'; T: ('高解像度テクスチャ',
       'AI（Real-ESRGAN）でゲーム画像を2倍に拡大します。再起動が必要です。',
       '高解像度テクスチャはゲームの再起動後に使用されます。次回起動時にまずテクスチャを拡大するため、数分かかる場合があります。Application Support に保存され、以後は再利用されます。',
-      'ゲームの再起動後に元のテクスチャが使用されます。')),
+      'ゲームの再起動後に元のテクスチャが使用されます。',
+      'なめらかなフォント',
+      'AI（Real-ESRGAN）でゲームのフォントを2倍に拡大し、なめらかにします。再起動が必要です。',
+      'なめらかなフォントはゲームの再起動後に使用されます。次回起動時にまずフォントを処理するため、少し時間がかかる場合があります。',
+      'ゲームの再起動後に元のピクセルフォントが使用されます。')),
     (Code: 'kor'; T: ('업스케일 텍스처',
       'AI(Real-ESRGAN)로 게임 그래픽을 2배 확대합니다. 재시작이 필요합니다.',
       '업스케일 텍스처는 게임을 다시 시작한 후 사용됩니다. 다음 시작 시 텍스처를 먼저 확대하며 몇 분 정도 걸릴 수 있습니다. Application Support에 저장되어 이후 다시 사용됩니다.',
-      '게임을 다시 시작하면 원래 텍스처가 사용됩니다.'))
+      '게임을 다시 시작하면 원래 텍스처가 사용됩니다.',
+      '부드러운 글꼴',
+      'AI(Real-ESRGAN)로 게임 글꼴을 2배 확대하고 부드럽게 합니다. 재시작이 필요합니다.',
+      '부드러운 글꼴은 게임을 다시 시작한 후 사용됩니다. 다음 시작 시 글꼴을 먼저 처리하며 잠시 걸릴 수 있습니다.',
+      '게임을 다시 시작하면 원래 픽셀 글꼴이 사용됩니다.'))
   );
 
 

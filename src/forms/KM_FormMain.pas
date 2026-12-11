@@ -477,8 +477,8 @@ begin
   fStartVideoPlayed := False;
   RenderArea := TKMRenderControl.Create(Self);
   {$IFDEF DARWIN}
-  // Upscaled textures need the full Retina resolution, otherwise the 2x detail is not visible
-  if HDActive then
+  // Upscaled textures and smoothed fonts need the full Retina resolution, otherwise the 2x detail is not visible
+  if HDRetina then
     RenderArea.Options := RenderArea.Options + [ocoMacRetinaMode];
   {$ENDIF}
   RenderArea.Parent := Self;
