@@ -38,6 +38,9 @@ type
     Container: TKMBinItem;
     TexType: TKMTexFormat;
     Data: TKMCardinalArray;
+    {$IFDEF DARWIN}
+    HDKey: string; // Cache key of the upscaled atlas (macOS "Upscaled textures")
+    {$ENDIF}
   end;
 
   TKMSpriteAtlases = array [TKMSpriteAtlasType] of array {atlas number} of TKMSpriteAtlasData;
@@ -115,6 +118,9 @@ type
     procedure ExportMask(const aFile: string; aIndex: Integer);
 
     procedure ClearGameResGenTemp;
+    {$IFDEF DARWIN}
+    procedure PrepareHD(aOnCheckTerminated: TBooleanFuncSimple = nil);
+    {$ENDIF}
 
     {$IFDEF LOAD_GAME_RES_ASYNC}
     procedure GenerateTexturesFromLoadedRXZ(aIsRXA: Boolean);
@@ -243,6 +249,7 @@ uses
   IOUtils,
   {$ENDIF}
   StrUtils,
+  {$IFDEF DARWIN} KM_MacHD, {$ENDIF}
   KromUtils,
   {$IFDEF LOAD_GAME_RES_ASYNC}
 
@@ -1369,6 +1376,17 @@ begin
   else
     texType := tfRGB5A1;
 
+  {$IFDEF DARWIN}
+  // Upscaled textures: prepare the atlases first, so they can be swapped for the 2x ones
+  if aFillGFXData and HDActive and (fRT <> rxCustom) then
+  begin
+    MakeGFX_BinPacking(texType, aIDList, baseRAM, colorRAM, texCount, False, aOnCheckTerminated);
+    PrepareHD(aOnCheckTerminated);
+    GenerateTexturesFromLoadedRXZ(False);
+    ClearGameResGenTemp;
+  end
+  else
+  {$ENDIF}
   MakeGFX_BinPacking(texType, aIDList, baseRAM, colorRAM, texCount, aFillGFXData, aOnCheckTerminated);
 
   if LOG_EXTRA_GFX then
@@ -1633,6 +1651,46 @@ begin
 end;
 
 
+{$IFDEF DARWIN}
+// macOS "Upscaled textures": make sure every prepared atlas has a 2x copy in the cache
+// (generated once, see KM_MacHD) and remember its key for GenerateTexturesFromLoadedRXZ
+procedure TKMSpritePack.PrepareHD(aOnCheckTerminated: TBooleanFuncSimple = nil);
+var
+  SAT: TKMSpriteAtlasType;
+  I, K, N, id: Integer;
+  jobs: TKMHDJobArray;
+begin
+  if not HDActive or (fRT = rxCustom) then Exit;
+
+  N := 0;
+  for SAT := Low(fAtlases) to High(fAtlases) do
+    for I := Low(fAtlases[SAT]) to High(fAtlases[SAT]) do
+      if Length(fAtlases[SAT, I].Data) > 0 then
+      begin
+        SetLength(jobs, N + 1);
+        jobs[N].Width := fAtlases[SAT, I].Container.Width;
+        jobs[N].Height := fAtlases[SAT, I].Container.Height;
+        jobs[N].IsMask := SAT = saMask;
+        jobs[N].Data := fAtlases[SAT, I].Data;
+        SetLength(jobs[N].Rects, Length(fAtlases[SAT, I].Container.Sprites));
+        for K := 0 to High(fAtlases[SAT, I].Container.Sprites) do
+        begin
+          id := fAtlases[SAT, I].Container.Sprites[K].SpriteID;
+          jobs[N].Rects[K].X := fAtlases[SAT, I].Container.Sprites[K].OriginX;
+          jobs[N].Rects[K].Y := fAtlases[SAT, I].Container.Sprites[K].OriginY;
+          jobs[N].Rects[K].W := fRXData.Size[id].X;
+          jobs[N].Rects[K].H := fRXData.Size[id].Y;
+        end;
+        jobs[N].Key := HDAtlasKey(RX_INFO[fRT].FileName, jobs[N].IsMask, jobs[N].Width, jobs[N].Height, jobs[N].Data);
+        fAtlases[SAT, I].HDKey := jobs[N].Key;
+        Inc(N);
+      end;
+
+  HDGenerate(RX_INFO[fRT].FileName, jobs, aOnCheckTerminated);
+end;
+{$ENDIF}
+
+
 {$IFDEF LOAD_GAME_RES_ASYNC}
 // Generate texture atlases from previosly prepared SpriteInfo data (loaded from RXX, Bin Packed, copied to atlas)
 // Preparation was done asynchroniously by TTGameResourceLoader thread
@@ -1645,6 +1703,10 @@ var
   SAT: TKMSpriteAtlasType;
   texID: Cardinal;
   texFilter: TKMFilterType;
+  {$IFDEF DARWIN}
+  hdW, hdH: Integer;
+  hdData: TKMCardinalArray;
+  {$ENDIF}
 {$ENDIF}
 begin
   {$IFNDEF NO_OGL}
@@ -1657,6 +1719,15 @@ begin
         if LINEAR_FILTER_SPRITES and (fRT in [rxTrees, rxHouses, rxUnits]) then
           texFilter := ftLinear;
 
+        {$IFDEF DARWIN}
+        if (HDKey <> '') and HDLoad(HDKey, hdW, hdH, hdData) then
+        begin
+          // Same relative texture coordinates, twice the pixels
+          texID := TKMRender.GenTexture(hdW, hdH, @hdData[0], TexType, texFilter, texFilter);
+          SetLength(hdData, 0);
+        end
+        else
+        {$ENDIF}
         texID := TKMRender.GenTexture(Container.Width, Container.Height, @Data[0], TexType, texFilter, texFilter);
         //Now that we know texture IDs we can fill GFXData structure
         SetGFXData(texID, Container, SAT);
@@ -2129,6 +2200,10 @@ end;
 function TKMResSprites.LoadRXASpritesAndGenTextures(aRT: TRXType): Boolean;
 begin
   Result := LoadRXASprites(aRT);
+  {$IFDEF DARWIN}
+  if Result then
+    fSprites[aRT].PrepareHD;
+  {$ENDIF}
 
   {$IFDEF LOAD_GAME_RES_ASYNC}
   if Result then
@@ -2293,6 +2368,9 @@ begin
                           begin
                             Log('Start Load RXA ''' + RX_INFO[RXType].FileName + '.rxa''');
                             fResSprites.LoadRXASprites(RXType);
+                            {$IFDEF DARWIN}
+                            fResSprites.fSprites[RXType].PrepareHD(IsTerminated);
+                            {$ENDIF}
                             if Terminated then Exit;
 
                             AtomicExchange(Integer(LastLoadedRXA), Integer(True));
@@ -2306,6 +2384,9 @@ begin
 
                             {$IFNDEF NO_OGL}
                             fResSprites.fSprites[RXType].MakeGFX(fAlphaShadows, 1, False, IsTerminated);
+                            {$IFDEF DARWIN}
+                            fResSprites.fSprites[RXType].PrepareHD(IsTerminated);
+                            {$ENDIF}
                             {$ENDIF}
 
                             AtomicExchange(Integer(LastLoadedRXA), Integer(False));
