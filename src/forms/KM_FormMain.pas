@@ -367,6 +367,7 @@ type
 
     fResExporter: TKMResExporter;
     {$IFDEF FPC}fWheelAccum: Integer;{$ENDIF} // Trackpads send many small deltas (fractions of WHEEL_DELTA)
+    {$IFDEF DARWIN}fHeldKeys: set of Byte;{$ENDIF} // Keys that are down (to tell the first KeyDown from auto-repeat)
 
     procedure FormKeyDownProc(aKey: Word; aShift: TShiftState; aIsFirst: Boolean);
     procedure FormKeyUpProc(aKey: Word; aShift: TShiftState);
@@ -642,6 +643,13 @@ procedure TFormMain.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftSta
 begin
 //  Assert(KeyPreview, 'MainForm should receive all keys to pass them to fGame');
 //  FormKeyDownProc(Key, Shift, True);
+  {$IFDEF DARWIN}
+  // Windows gets key downs from Application.OnMessage (DoMessage), which does not exist here.
+  // Without this, Backspace, Delete, arrows and all hotkeys never reach the game on macOS
+  FormKeyDownProc(Key, Shift, not ((Key <= 255) and (Byte(Key) in fHeldKeys)));
+  if Key <= 255 then
+    Include(fHeldKeys, Byte(Key));
+  {$ENDIF}
 end;
 
 
@@ -656,6 +664,10 @@ procedure TFormMain.FormKeyUp(Sender: TObject; var Key: Word; Shift: TShiftState
 begin
   Assert(KeyPreview, 'MainForm should receive all keys to pass them to fGame');
 
+  {$IFDEF DARWIN}
+  if Key <= 255 then
+    Exclude(fHeldKeys, Byte(Key));
+  {$ENDIF}
   FormKeyUpProc(Key, Shift);
 end;
 
