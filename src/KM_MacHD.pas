@@ -52,10 +52,17 @@ type
 
   function HDText(aText: TKMHDText; const aLocale: string): string;
 
+  // First run (cache not complete for this game data): a native window shows the progress and
+  // everything, including the game sprites, is upscaled before the game starts
+  procedure HDProgressBegin(const aGameDir, aLocale: string; aAlphaShadows: Boolean);
+  procedure HDProgressEnd;
+  function HDProgressRunning: Boolean;
+
 
 implementation
 uses
   Classes, SysUtils, Math, SyncObjs, Process, zstream,
+  Forms, Controls, StdCtrls, ComCtrls, Graphics,
   KM_Log, KM_IoPNG;
 
 const
@@ -262,6 +269,9 @@ begin
 end;
 
 
+procedure PollEngine; forward;
+
+
 // Runs a shell command, returns its exit code (-1 if it could not start or was stopped)
 function RunShell(const aCommand: string; aTerminated: TBooleanFuncSimple = nil): Integer;
 var
@@ -290,6 +300,7 @@ begin
         p.Terminate(1);
         Exit(-1);
       end;
+      PollEngine;
       Sleep(100);
     end;
     Result := p.ExitStatus;
@@ -374,6 +385,474 @@ begin
   end;
 end;
 
+
+
+{ Native progress window of the first run }
+type
+  TKMHDProgressText = (ptTitle, ptInfo, ptPrepare, ptAI, ptSave, ptMinutes, ptLessMinute);
+  TKMHDProgressTexts = record
+    Code: string;
+    T: array [TKMHDProgressText] of string;
+  end;
+
+const
+  PROGRESS_TEXTS: array [0..27] of TKMHDProgressTexts = (
+    (Code: 'eng'; T: ('Upscaling textures',
+      'This happens only once. The game starts when it is done.',
+      'Preparing images',
+      'AI upscaling: sheet %d of %d',
+      'Saving',
+      'About %d min remaining',
+      'Less than a minute remaining')),
+    (Code: 'cze'; T: ('Upscale textur',
+      'Probíhá jen jednou. Hra se spustí, až bude hotovo.',
+      'Příprava obrázků',
+      'AI zvětšuje: list %d z %d',
+      'Ukládání',
+      'Zbývá asi %d min',
+      'Zbývá méně než minuta')),
+    (Code: 'svk'; T: ('Upscale textúr',
+      'Prebieha len raz. Hra sa spustí, keď bude hotovo.',
+      'Príprava obrázkov',
+      'AI zväčšuje: list %d z %d',
+      'Ukladanie',
+      'Zostáva asi %d min',
+      'Zostáva menej ako minúta')),
+    (Code: 'ger'; T: ('Texturen werden hochskaliert',
+      'Das passiert nur einmal. Das Spiel startet danach.',
+      'Bilder werden vorbereitet',
+      'KI vergrößert: Blatt %d von %d',
+      'Speichern',
+      'Noch etwa %d Min.',
+      'Weniger als eine Minute')),
+    (Code: 'pol'; T: ('Skalowanie tekstur',
+      'Dzieje się to tylko raz. Gra uruchomi się po zakończeniu.',
+      'Przygotowanie obrazów',
+      'AI powiększa: arkusz %d z %d',
+      'Zapisywanie',
+      'Pozostało około %d min',
+      'Pozostała mniej niż minuta')),
+    (Code: 'fre'; T: ('Agrandissement des textures',
+      'Cela n''arrive qu''une fois. Le jeu démarre ensuite.',
+      'Préparation des images',
+      'L''IA agrandit : feuille %d sur %d',
+      'Enregistrement',
+      'Environ %d min restantes',
+      'Moins d''une minute restante')),
+    (Code: 'spa'; T: ('Ampliando texturas',
+      'Solo ocurre una vez. El juego se iniciará al terminar.',
+      'Preparando imágenes',
+      'La IA amplía: hoja %d de %d',
+      'Guardando',
+      'Quedan unos %d min',
+      'Queda menos de un minuto')),
+    (Code: 'ita'; T: ('Ingrandimento texture',
+      'Succede una sola volta. Il gioco si avvierà al termine.',
+      'Preparazione immagini',
+      'L''IA ingrandisce: foglio %d di %d',
+      'Salvataggio',
+      'Circa %d min rimanenti',
+      'Meno di un minuto rimanente')),
+    (Code: 'ptb'; T: ('Ampliando texturas',
+      'Isso acontece só uma vez. O jogo inicia ao terminar.',
+      'Preparando imagens',
+      'A IA amplia: folha %d de %d',
+      'Salvando',
+      'Cerca de %d min restantes',
+      'Menos de um minuto restante')),
+    (Code: 'dut'; T: ('Texturen opschalen',
+      'Dit gebeurt maar één keer. Het spel start daarna.',
+      'Afbeeldingen voorbereiden',
+      'AI vergroot: blad %d van %d',
+      'Opslaan',
+      'Nog ongeveer %d min',
+      'Minder dan een minuut')),
+    (Code: 'rus'; T: ('Улучшение текстур',
+      'Это происходит только один раз. Игра запустится по завершении.',
+      'Подготовка изображений',
+      'ИИ увеличивает: лист %d из %d',
+      'Сохранение',
+      'Осталось около %d мин',
+      'Осталось меньше минуты')),
+    (Code: 'ukr'; T: ('Покращення текстур',
+      'Це відбувається лише один раз. Гра запуститься після завершення.',
+      'Підготовка зображень',
+      'ШІ збільшує: аркуш %d з %d',
+      'Збереження',
+      'Залишилося близько %d хв',
+      'Залишилося менше хвилини')),
+    (Code: 'bel'; T: ('Паляпшэнне тэкстур',
+      'Гэта адбываецца толькі адзін раз. Гульня запусціцца пасля завяршэння.',
+      'Падрыхтоўка выяў',
+      'ШІ павялічвае: ліст %d з %d',
+      'Захаванне',
+      'Засталося каля %d хв',
+      'Засталося менш за хвіліну')),
+    (Code: 'bul'; T: ('Подобряване на текстурите',
+      'Това се случва само веднъж. Играта ще стартира след това.',
+      'Подготовка на изображенията',
+      'ИИ увеличава: лист %d от %d',
+      'Запазване',
+      'Остават около %d мин',
+      'Остава по-малко от минута')),
+    (Code: 'srb'; T: ('Побољшање текстура',
+      'Ово се дешава само једном. Игра ће се покренути када се заврши.',
+      'Припрема слика',
+      'ВИ увећава: лист %d од %d',
+      'Чување',
+      'Преостало око %d мин',
+      'Преостало мање од минута')),
+    (Code: 'slv'; T: ('Povečevanje tekstur',
+      'To se zgodi samo enkrat. Igra se zažene, ko je končano.',
+      'Priprava slik',
+      'UI povečuje: list %d od %d',
+      'Shranjevanje',
+      'Še približno %d min',
+      'Še manj kot minuta')),
+    (Code: 'hun'; T: ('Textúrák felskálázása',
+      'Ez csak egyszer történik meg. A játék utána elindul.',
+      'Képek előkészítése',
+      'MI nagyít: %d. lap / %d',
+      'Mentés',
+      'Még kb. %d perc',
+      'Kevesebb mint egy perc')),
+    (Code: 'rom'; T: ('Mărirea texturilor',
+      'Se întâmplă o singură dată. Jocul porneşte după aceea.',
+      'Pregătirea imaginilor',
+      'AI măreşte: foaia %d din %d',
+      'Salvare',
+      'Mai sunt circa %d min',
+      'Mai puţin de un minut')),
+    (Code: 'tur'; T: ('Dokular yükseltiliyor',
+      'Bu yalnızca bir kez olur. Bitince oyun başlar.',
+      'Görüntüler hazırlanıyor',
+      'Yapay zekâ büyütüyor: sayfa %d / %d',
+      'Kaydediliyor',
+      'Yaklaşık %d dk kaldı',
+      'Bir dakikadan az kaldı')),
+    (Code: 'swe'; T: ('Uppskalar texturer',
+      'Detta sker bara en gång. Spelet startar sedan.',
+      'Förbereder bilder',
+      'AI förstorar: blad %d av %d',
+      'Sparar',
+      'Cirka %d min kvar',
+      'Mindre än en minut kvar')),
+    (Code: 'nor'; T: ('Oppskalerer teksturer',
+      'Dette skjer bare én gang. Spillet starter etterpå.',
+      'Forbereder bilder',
+      'KI forstørrer: ark %d av %d',
+      'Lagrer',
+      'Omtrent %d min igjen',
+      'Mindre enn ett minutt igjen')),
+    (Code: 'fin'; T: ('Tekstuurien skaalaus',
+      'Tämä tehdään vain kerran. Peli käynnistyy sen jälkeen.',
+      'Kuvien valmistelu',
+      'Tekoäly suurentaa: arkki %d / %d',
+      'Tallennus',
+      'Noin %d min jäljellä',
+      'Alle minuutti jäljellä')),
+    (Code: 'est'; T: ('Tekstuuride suurendamine',
+      'See toimub ainult üks kord. Mäng käivitub pärast lõppu.',
+      'Piltide ettevalmistamine',
+      'Tehisintellekt suurendab: leht %d / %d',
+      'Salvestamine',
+      'Jäänud umbes %d min',
+      'Jäänud alla minuti')),
+    (Code: 'lit'; T: ('Tekstūrų didinimas',
+      'Tai vyksta tik vieną kartą. Žaidimas pasileis, kai bus baigta.',
+      'Paveikslėlių paruošimas',
+      'DI didina: lapas %d iš %d',
+      'Įrašymas',
+      'Liko apie %d min',
+      'Liko mažiau nei minutė')),
+    (Code: 'vie'; T: ('Đang nâng cấp họa tiết',
+      'Việc này chỉ diễn ra một lần. Trò chơi sẽ khởi động khi xong.',
+      'Đang chuẩn bị hình ảnh',
+      'AI phóng to: trang %d / %d',
+      'Đang lưu',
+      'Còn khoảng %d phút',
+      'Còn chưa đến một phút')),
+    (Code: 'chn'; T: ('正在放大纹理',
+      '此过程只进行一次，完成后游戏将启动。',
+      '正在准备图像',
+      'AI 放大中：第 %d / %d 张',
+      '正在保存',
+      '剩余约 %d 分钟',
+      '剩余不到一分钟')),
+    (Code: 'jpn'; T: ('テクスチャを拡大中',
+      'この処理は一度だけです。完了後にゲームが起動します。',
+      '画像を準備中',
+      'AI で拡大中：%d / %d 枚目',
+      '保存中',
+      '残り約 %d 分',
+      '残り1分未満')),
+    (Code: 'kor'; T: ('텍스처 업스케일 중',
+      '이 작업은 한 번만 진행됩니다. 완료되면 게임이 시작됩니다.',
+      '이미지 준비 중',
+      'AI 확대 중: %d / %d 시트',
+      '저장 중',
+      '약 %d분 남음',
+      '1분 미만 남음'))
+  );
+
+var
+  fWin: TForm = nil;
+  fLblPack, fLblStep, fLblEta: TLabel;
+  fBar: TProgressBar;
+  fLocale, fSignature, fCurPack: string;
+  fT0, fLastPaint: QWord;
+  fDoneWeight, fTotalWeight, fPackWeight: Double;
+  fPollDir: string = '';
+  fPollTotal: Integer = 0;
+  fHiddenForms: array of TForm; // Splash screen etc., hidden while the progress window is shown
+
+
+function PT(aText: TKMHDProgressText): string;
+var
+  I: Integer;
+begin
+  Result := PROGRESS_TEXTS[0].T[aText];
+  for I := Low(PROGRESS_TEXTS) to High(PROGRESS_TEXTS) do
+    if SameText(PROGRESS_TEXTS[I].Code, fLocale) then
+      Exit(PROGRESS_TEXTS[I].T[aText]);
+end;
+
+
+function InProgressWindow: Boolean;
+begin
+  Result := (fWin <> nil) and (GetCurrentThreadId = MainThreadID);
+end;
+
+
+// Rough share of the whole run (seconds on an M4)
+function PackWeight(const aPack: string): Double;
+begin
+  if Copy(aPack, 1, 4) = 'Font' then Exit(1);
+  if aPack = 'GUI' then Result := 5
+  else if aPack = 'GUIMain' then Result := 8
+  else if aPack = 'Tileset' then Result := 6
+  else if aPack = 'Trees' then Result := 28
+  else if aPack = 'Houses' then Result := 41
+  else if aPack = 'Units' then Result := 236
+  else Result := 5;
+end;
+
+
+procedure ProgressUpdate(aFrac: Double; const aStep: string; aForce: Boolean = False);
+var
+  total, elapsed, remain: Double;
+begin
+  if not InProgressWindow then Exit;
+  if not aForce and (GetTickCount64 - fLastPaint < 150) then Exit;
+  fLastPaint := GetTickCount64;
+
+  total := Min(1, (fDoneWeight + fPackWeight * EnsureRange(aFrac, 0, 1)) / Max(fTotalWeight, 1));
+  fBar.Position := Round(total * 1000);
+  fLblPack.Caption := fCurPack;
+  fLblStep.Caption := aStep;
+  elapsed := (GetTickCount64 - fT0) / 1000;
+  if (total > 0.02) and (elapsed > 5) then
+  begin
+    remain := elapsed * (1 - total) / total;
+    if remain < 60 then
+      fLblEta.Caption := PT(ptLessMinute)
+    else
+      fLblEta.Caption := Format(PT(ptMinutes), [Ceil(remain / 60)]);
+  end;
+  Application.ProcessMessages;
+end;
+
+
+procedure PackStart(const aPack: string);
+begin
+  if not InProgressWindow then Exit;
+  if Copy(aPack, 1, 4) = 'Font' then
+    fCurPack := 'data/gfx/fonts (' + Copy(aPack, 5, 9) + ')'
+  else
+    fCurPack := 'data/Sprites/' + aPack;
+  fPackWeight := PackWeight(aPack);
+  ProgressUpdate(0, PT(ptPrepare), True);
+end;
+
+
+procedure PackDone;
+begin
+  if not InProgressWindow then Exit;
+  fDoneWeight := fDoneWeight + fPackWeight;
+  fPackWeight := 0;
+  ProgressUpdate(0, '', True);
+end;
+
+
+procedure PollEngine;
+var
+  sr: TSearchRec;
+  n: Integer;
+begin
+  if not InProgressWindow or (fPollDir = '') or (fPollTotal <= 0) then Exit;
+  if GetTickCount64 - fLastPaint < 400 then Exit;
+  n := 0;
+  if FindFirst(fPollDir + '*.png', faAnyFile, sr) = 0 then
+  begin
+    repeat Inc(n); until FindNext(sr) <> 0;
+    FindClose(sr);
+  end;
+  ProgressUpdate(0.1 + 0.8 * Min(n, fPollTotal) / fPollTotal, Format(PT(ptAI), [Min(n + 1, fPollTotal), fPollTotal]), True);
+end;
+
+
+function MarkerFile: string;
+begin
+  Result := CacheDir + 'complete.txt';
+end;
+
+
+// Describes the game data and options the cache was made for
+function Signature(const aGameDir: string; aAlphaShadows: Boolean): string;
+var
+  sl: TStringList;
+  sr: TSearchRec;
+  dir: string;
+const
+  DIRS: array [0..1] of string = ('data/Sprites/', 'data/gfx/fonts/');
+var
+  I: Integer;
+begin
+  sl := TStringList.Create;
+  try
+    for I := Low(DIRS) to High(DIRS) do
+    begin
+      dir := IncludeTrailingPathDelimiter(aGameDir) + DIRS[I];
+      if FindFirst(dir + '*', faAnyFile, sr) = 0 then
+      begin
+        repeat
+          if (sr.Attr and faDirectory) = 0 then
+            sl.Add(DIRS[I] + sr.Name + '=' + IntToStr(sr.Size));
+        until FindNext(sr) <> 0;
+        FindClose(sr);
+      end;
+    end;
+    sl.Sort;
+    sl.Insert(0, Format('v%d tex=%d font=%d shadows=%d', [HD_VERSION, Ord(HDActive(hoTextures)), Ord(HDActive(hoFonts)), Ord(aAlphaShadows)]));
+    Result := sl.Text;
+  finally
+    sl.Free;
+  end;
+end;
+
+
+function HDProgressRunning: Boolean;
+begin
+  Result := fWin <> nil;
+end;
+
+
+procedure HDProgressBegin(const aGameDir, aLocale: string; aAlphaShadows: Boolean);
+var
+  sl: TStringList;
+  info: TLabel;
+  I: Integer;
+begin
+  if fWin <> nil then Exit;
+  if not HDRetina then Exit; // Neither option is on
+  fSignature := Signature(aGameDir, aAlphaShadows);
+  if FileExists(MarkerFile) then
+  begin
+    sl := TStringList.Create;
+    try
+      sl.LoadFromFile(MarkerFile);
+      if sl.Text = fSignature then Exit; // Everything is cached already
+    finally
+      sl.Free;
+    end;
+  end;
+
+  fLocale := aLocale;
+  fTotalWeight := 0;
+  if HDActive(hoTextures) then
+    fTotalWeight := fTotalWeight + 5 + 8 + 6 + 28 + 41 + 236;
+  if HDActive(hoFonts) then
+    fTotalWeight := fTotalWeight + 8;
+  fDoneWeight := 0;
+  fPackWeight := 0;
+  fT0 := GetTickCount64;
+  fLastPaint := 0;
+  HDLog('first run: progress window');
+
+  // The splash screen would be drawn only partly under the progress window: hide it meanwhile
+  SetLength(fHiddenForms, 0);
+  for I := 0 to Screen.FormCount - 1 do
+    if Screen.Forms[I].Visible and (Screen.Forms[I].FormStyle = fsStayOnTop) then
+    begin
+      SetLength(fHiddenForms, Length(fHiddenForms) + 1);
+      fHiddenForms[High(fHiddenForms)] := Screen.Forms[I];
+    end;
+  for I := 0 to High(fHiddenForms) do
+    fHiddenForms[I].Hide;
+
+  fWin := TForm.CreateNew(nil);
+  fWin.Caption := PT(ptTitle);
+  fWin.BorderStyle := bsDialog;
+  fWin.BorderIcons := [];
+  fWin.FormStyle := fsStayOnTop;
+  fWin.ClientWidth := 480;
+  fWin.ClientHeight := 150;
+  fWin.Position := poScreenCenter;
+
+  info := TLabel.Create(fWin);
+  info.Parent := fWin;
+  info.SetBounds(20, 16, 440, 20);
+  info.Caption := PT(ptInfo);
+
+  fLblPack := TLabel.Create(fWin);
+  fLblPack.Parent := fWin;
+  fLblPack.SetBounds(20, 46, 440, 20);
+  fLblPack.Font.Style := [fsBold];
+
+  fBar := TProgressBar.Create(fWin);
+  fBar.Parent := fWin;
+  fBar.SetBounds(20, 72, 440, 20);
+  fBar.Min := 0;
+  fBar.Max := 1000;
+
+  fLblStep := TLabel.Create(fWin);
+  fLblStep.Parent := fWin;
+  fLblStep.SetBounds(20, 100, 300, 20);
+
+  fLblEta := TLabel.Create(fWin);
+  fLblEta.Parent := fWin;
+  fLblEta.SetBounds(240, 120, 220, 20);
+  fLblEta.Alignment := taRightJustify;
+  fLblEta.AutoSize := False;
+
+  fWin.Show;
+  fWin.BringToFront;
+  ProgressUpdate(0, PT(ptPrepare), True);
+end;
+
+
+procedure HDProgressEnd;
+var
+  sl: TStringList;
+  I: Integer;
+begin
+  if fWin = nil then Exit;
+  sl := TStringList.Create;
+  try
+    sl.Text := fSignature;
+    try
+      sl.SaveToFile(MarkerFile);
+    except
+    end;
+  finally
+    sl.Free;
+  end;
+  HDLog(Format('first run done in %.0f s', [(GetTickCount64 - fT0) / 1000]));
+  FreeAndNil(fWin);
+  for I := 0 to High(fHiddenForms) do
+    fHiddenForms[I].Show;
+  SetLength(fHiddenForms, 0);
+end;
 
 { Image helpers }
 // Copy of one sprite of the atlas, with the colours spread into the transparent pixels,
@@ -707,7 +1186,7 @@ var
   hd: TKMCardinalArray;
   engineOk: Boolean;
   t0: QWord;
-  code: Integer;
+  code, done, composed: Integer;
 
   function Stopped: Boolean;
   begin
@@ -717,6 +1196,8 @@ var
 begin
   if Length(aJobs) = 0 then Exit;
   ForceDirectories(CacheDir);
+  PackStart(aPack);
+  try
 
   SetLength(pending, Length(aJobs));
   todo := 0;
@@ -726,6 +1207,7 @@ begin
     if pending[I] then Inc(todo);
   end;
   if todo = 0 then Exit;
+  done := 0;
 
   t0 := GetTickCount64;
   HDLog(Format('%s: %d of %d atlases to upscale', [aPack, todo, Length(aJobs)]));
@@ -742,6 +1224,7 @@ begin
   outDir := work + 'out/';
   SetLength(layouts, Length(aJobs));
   engineOk := False;
+  composed := 0;
 
   try
     if exe <> '' then
@@ -756,17 +1239,22 @@ begin
           if not WriteSheets(aJobs[I], I, inDir, layouts[I]) then
             layouts[I].SheetCount := 0;
           Inc(sheets, layouts[I].SheetCount);
+          Inc(done);
+          ProgressUpdate(0.1 * done / todo, PT(ptPrepare));
           if Stopped then Exit;
         end;
 
       if sheets > 0 then
       begin
         HDLog(Format('%s: AI engine starts on %d sheets', [aPack, sheets]));
+        fPollDir := outDir;
+        fPollTotal := sheets;
         code := RunShell(Quote(exe) + ' -i ' + Quote(ExcludeTrailingPathDelimiter(inDir))
                          + ' -o ' + Quote(ExcludeTrailingPathDelimiter(outDir))
                          + ' -n ' + ENGINE_MODEL + ' -s 2 -f png'
                          + ' -m ' + Quote(ExtractFilePath(exe) + 'models')
                          + ' >> ' + Quote(CacheDir + 'engine.log') + ' 2>&1', aTerminated);
+        fPollDir := '';
         if Stopped then Exit;
         engineOk := code = 0;
         if not engineOk then
@@ -788,13 +1276,19 @@ begin
           ComposeHD(aJobs[I], I, layouts[I], '', hd);
         SaveCache(aJobs[I].Key, aJobs[I].Width * 2, aJobs[I].Height * 2, hd);
         SetLength(hd, 0);
+        Inc(composed);
+        ProgressUpdate(0.9 + 0.1 * composed / todo, PT(ptSave));
         if Stopped then Exit;
       end;
 
     HDLog(Format('%s: %d atlases upscaled (%s) in %.1f s', [aPack, todo, engineName, (GetTickCount64 - t0) / 1000]));
   finally
+    fPollDir := '';
     if exe <> '' then
       RunShell('rm -rf ' + Quote(work));
+  end;
+  finally
+    PackDone;
   end;
 end;
 

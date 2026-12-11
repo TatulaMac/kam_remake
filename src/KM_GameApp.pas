@@ -165,6 +165,7 @@ var
 implementation
 uses
   {$IFDEF MSWindows} Windows, {$ENDIF}
+  {$IFDEF DARWIN} KM_MacHD, {$ENDIF}
   {$IFDEF Unix} LCLType, {$ENDIF}
   DateUtils, Math, TypInfo, KromUtils,
   {$IFDEF USE_MAD_EXCEPT} KM_Exceptions, {$ENDIF}
@@ -210,8 +211,19 @@ begin
     gRandomCheckLogger := TKMRandomCheckLogger.Create;
   {$ENDIF}
 
+  {$IFDEF DARWIN}
+  // First run with upscaled textures / smoothed font: native progress window, everything is upscaled now
+  HDProgressBegin(ExeDir, gGameSettings.Locale, gGameSettings.GFX.AlphaShadows);
+  {$ENDIF}
   gRes := TKMResource.Create(aOnLoadingStep, aOnLoadingText);
   gRes.LoadMainResources(gGameSettings.Locale, gGameSettings.GFX.LoadFullFonts);
+  {$IFDEF DARWIN}
+  if HDProgressRunning then
+  begin
+    gRes.Sprites.PrepareHDGameResources(gGameSettings.GFX.AlphaShadows);
+    HDProgressEnd;
+  end;
+  {$ENDIF}
 
   {$IFDEF USE_MAD_EXCEPT}gExceptions.LoadTranslation;{$ENDIF}
 

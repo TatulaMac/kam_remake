@@ -179,6 +179,9 @@ type
     destructor Destroy; override;
 
     procedure LoadMenuResources;
+    {$IFDEF DARWIN}
+    procedure PrepareHDGameResources(aAlphaShadows: Boolean);
+    {$ENDIF}
     procedure LoadGameResources(aAlphaShadows: Boolean; aForceReload: Boolean = False);
     procedure ClearTemp;
 
@@ -2079,6 +2082,32 @@ begin
         fStepProgress;
     end;
 end;
+
+
+{$IFDEF DARWIN}
+// First run of the macOS "Upscaled textures": load the game sprites the same way the loader thread
+// does, only to make their 2x cache (with the progress window), then drop them again
+procedure TKMResSprites.PrepareHDGameResources(aAlphaShadows: Boolean);
+var
+  RT: TRXType;
+begin
+  if not HDActive then Exit;
+  for RT := Low(TRXType) to High(TRXType) do
+    if RX_INFO[RT].Usage = ruGame then
+    begin
+      if aAlphaShadows and FileExists(GetSpritesRXAFilePath(RT)) then
+        LoadRXASprites(RT)
+      else
+      begin
+        LoadSprites(RT, aAlphaShadows);
+        fSprites[RT].MakeGFX(aAlphaShadows, 1, False);
+      end;
+      fSprites[RT].PrepareHD;
+      fSprites[RT].ClearTemp;
+      fSprites[RT].ClearGameResGenTemp;
+    end;
+end;
+{$ENDIF}
 
 
 {$IFDEF LOAD_GAME_RES_ASYNC}
