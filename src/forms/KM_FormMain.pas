@@ -277,6 +277,7 @@ type
     procedure FormKeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FormKeyPress(Sender: TObject; var Key: Char);
+    {$IFDEF DARWIN}procedure FormUTF8KeyPress(Sender: TObject; var UTF8Key: TUTF8Char);{$ENDIF}
     procedure FormMouseWheel(Sender: TObject; Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
 
     procedure RenderAreaMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -474,6 +475,10 @@ begin
   {$IFDEF MSWindows}
   Application.OnMessage := DoMessage;
   {$ENDIF}
+  {$IFDEF DARWIN}
+  // OnKeyPress only gets single-byte characters; letters with diacritics come as UTF-8
+  OnUTF8KeyPress := FormUTF8KeyPress;
+  {$ENDIF}
 
   fStartVideoPlayed := False;
   RenderArea := TKMRenderControl.Create(Self);
@@ -658,6 +663,23 @@ begin
   Assert(KeyPreview, 'MainForm should receive all keys to pass them to fGame');
   if gGameApp <> nil then gGameApp.KeyPress(Key);
 end;
+
+
+{$IFDEF DARWIN}
+procedure TFormMain.FormUTF8KeyPress(Sender: TObject; var UTF8Key: TUTF8Char);
+var
+  ws: UnicodeString;
+  I: Integer;
+begin
+  // ASCII still arrives through FormKeyPress, pass only the rest (e.g. Czech letters, from the keyboard or IME)
+  if (UTF8Key = '') or (Ord(UTF8Key[1]) < $80) then Exit;
+  ws := UTF8Decode(UTF8Key);
+  if gGameApp <> nil then
+    for I := 1 to Length(ws) do
+      gGameApp.KeyPress(ws[I]);
+  UTF8Key := '';
+end;
+{$ENDIF}
 
 
 procedure TFormMain.FormKeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
