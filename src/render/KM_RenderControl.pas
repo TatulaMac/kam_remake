@@ -64,7 +64,18 @@ type
   end;
 
 
+{$IFDEF DARWIN}
+var
+  // Device pixels per GL view point (2 on Retina when ocoMacRetinaMode is on, see KM_MacHD)
+  gRenderPixelScale: Single = 1;
+{$ENDIF}
+
+
 implementation
+{$IFDEF DARWIN}
+uses
+  Math;
+{$ENDIF}
 
 
 { TKMRenderControl }
@@ -137,6 +148,12 @@ implementation
   procedure TKMRenderControl.DoOnResize;
   begin
     inherited;
+    {$IFDEF DARWIN}
+    if (ocoMacRetinaMode in Options) and HandleAllocated then
+      gRenderPixelScale := Max(1, GetCanvasScaleFactor)
+    else
+      gRenderPixelScale := 1;
+    {$ENDIF}
     if Assigned(OnResize) then
       OnResize(Width, Height);
   end;

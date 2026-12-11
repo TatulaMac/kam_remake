@@ -192,7 +192,12 @@ begin
 
   fScreenX := max(aWidth, 1);
   fScreenY := max(aHeight, 1);
+  {$IFDEF DARWIN}
+  // The game works in points, the GL view may have more pixels (Retina)
+  glViewport(0, 0, Round(fScreenX * gRenderPixelScale), Round(fScreenY * gRenderPixelScale));
+  {$ELSE}
   glViewport(0, 0, fScreenX, fScreenY);
+  {$ENDIF}
 end;
 
 
@@ -336,6 +341,10 @@ begin
 {$IF DEFINED(WDC) OR DEFINED(DARWIN)}
   aWidth := ScreenX;
   aHeight := ScreenY;
+  {$IFDEF DARWIN}
+  aWidth := Round(ScreenX * gRenderPixelScale);
+  aHeight := Round(ScreenY * gRenderPixelScale);
+  {$ENDIF}
 
   if aUseFBOBuffer then
   begin

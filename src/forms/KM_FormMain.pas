@@ -12,7 +12,7 @@ uses
   {$IFDEF FPC} LResources, Spin, KM_LclCompat, {$ENDIF}
   {$IFNDEF FPC} Vcl.Samples.Spin, {$ENDIF}  // For some unknown reason Delphi auto add Vcl.Samples.Spin when use {$IFDEF WDC}
   {$IFDEF MSWindows} KM_VclMenuHint, ShellAPI, Windows, Messages; {$ENDIF}
-  {$IFDEF Unix} LCLIntf, LCLType; {$ENDIF}
+  {$IFDEF Unix} LCLIntf, LCLType {$IFDEF DARWIN}, OpenGLContext, KM_MacHD {$ENDIF}; {$ENDIF}
 
 
 type
@@ -476,6 +476,11 @@ begin
 
   fStartVideoPlayed := False;
   RenderArea := TKMRenderControl.Create(Self);
+  {$IFDEF DARWIN}
+  // Upscaled textures need the full Retina resolution, otherwise the 2x detail is not visible
+  if HDActive then
+    RenderArea.Options := RenderArea.Options + [ocoMacRetinaMode];
+  {$ENDIF}
   RenderArea.Parent := Self;
   RenderArea.Align := alClient;
   RenderArea.Color := clMaroon;
