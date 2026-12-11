@@ -147,6 +147,16 @@ begin
           Px.rgbBlue  := (rxData.RGBA[CURSOR_SPRITE_INDEX[C],y*sx+x] and $FF0000) shr 16;
           Px.rgbGreen := (rxData.RGBA[CURSOR_SPRITE_INDEX[C],y*sx+x] and $FF00) shr 8;
           Px.rgbRed   :=  rxData.RGBA[CURSOR_SPRITE_INDEX[C],y*sx+x] and $FF;
+          {$IFDEF DARWIN}
+          // Cocoa treats cursor pixels as premultiplied: a transparent pixel with colour (olive in the sprites)
+          // would be added to the screen as a see-through rectangle around the cursor
+          if Px.rgbReserved = 0 then
+          begin
+            Px.rgbBlue := 0;
+            Px.rgbGreen := 0;
+            Px.rgbRed := 0;
+          end;
+          {$ENDIF}
           Inc(Px);
         end;
       end;
