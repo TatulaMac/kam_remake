@@ -12,7 +12,7 @@ uses
   {$IFDEF FPC} LResources, Spin, KM_LclCompat, {$ENDIF}
   {$IFNDEF FPC} Vcl.Samples.Spin, {$ENDIF}  // For some unknown reason Delphi auto add Vcl.Samples.Spin when use {$IFDEF WDC}
   {$IFDEF MSWindows} KM_VclMenuHint, ShellAPI, Windows, Messages; {$ENDIF}
-  {$IFDEF Unix} LCLIntf, LCLType {$IFDEF DARWIN}, OpenGLContext, KM_MacHD {$ENDIF}; {$ENDIF}
+  {$IFDEF Unix} LCLIntf, LCLType {$IFDEF DARWIN}, OpenGLContext, KM_MacHD, KM_MacCocoa {$ENDIF}; {$ENDIF}
 
 
 type
@@ -495,6 +495,13 @@ begin
   RenderArea.OnMouseUp := RenderAreaMouseUp;
   RenderArea.OnResize := RenderAreaResize;
   RenderArea.OnRender := RenderAreaRender;
+  {$IFDEF DARWIN}
+  // No system alert sound on every key press (typing, arrows for scrolling the map)
+  HandleNeeded;
+  RenderArea.HandleNeeded;
+  MacBlockKeyBeep(Self);
+  MacBlockKeyBeep(RenderArea);
+  {$ENDIF}
   SuppressAltForMenu := False;
 
   chkSuperSpeed.Caption := 'Speed x' + IntToStr(DEBUG_SPEEDUP_SPEED);
