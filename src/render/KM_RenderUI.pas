@@ -734,6 +734,7 @@ var
   fontSpec: TKMFontSpec;
   let: TKMLetter;
   tmpColor: Integer;
+  haloPass: Boolean;
   colors: array of record
     FirstChar: Word;
     Color: TColor4;
@@ -759,12 +760,105 @@ var
     Inc(dx, Max(0, let.Width + fontSpec.CharSpacing)); // CharSpacing could be negative
   end;
 
+  {$IFDEF DARWIN}
+  // Letters have a black outline baked in, so text in a dark colour (e.g. a black player's name) is hard to read.
+  // The halo pass draws dark-coloured letters first as a white silhouette shifted by 1 px in 8 directions
+  function IsDarkColor(aCol: TColor4): Boolean;
+  begin
+    Result := (aCol and $FF) * 299 + ((aCol shr 8) and $FF) * 587 + ((aCol shr 16) and $FF) * 114 < 70000;
+  end;
+  {$ENDIF}
+
+  procedure SetPassColor(aCol: TColor4);
+  {$IFDEF DARWIN}
+  var
+    haloCol: TColor4;
+  {$ENDIF}
+  begin
+    {$IFDEF DARWIN}
+    if haloPass then
+    begin
+      if IsDarkColor(aCol) then
+        haloCol := $E0FFFFFF
+      else
+        haloCol := $00FFFFFF; // Invisible, light letters are only skipped over
+      glColor4ubv(@haloCol);
+    end
+    else
+    {$ENDIF}
+      glColor4ubv(@aCol);
+  end;
+
+  procedure RenderPass(aOffX, aOffY: Integer);
+  begin
+    case aAlign of
+      taLeft:   dx := aLeft;
+      taCenter: dx := aLeft + (aWidth - lineWidth[1]) div 2;
+      taRight:  dx := aLeft + aWidth - lineWidth[1];
+      else      dx := aLeft;
+    end;
+    Inc(dx, aOffX);
+    dy := aTop + aOffY;
+    lineCount := 1;
+
+    SetPassColor(aColor);
+
+    K := 0;
+    prevAtlas := -1;
+    // While, not for: I is the outer variable that DrawLetter reads
+    I := 0;
+    while I < Length(aText) do
+    begin
+      Inc(I);
+      //Loop as there might be adjoined tags on same position
+      while (K < Length(colors)) and (I = colors[K].FirstChar) do
+      begin
+        if colors[K].Color = 0 then
+          SetPassColor(aColor)
+        else
+          SetPassColor(colors[K].Color);
+        Inc(K);
+      end;
+
+      case aText[I] of
+        #9:   dx := aLeft + (Floor((dx - aLeft) / aTabWidth) + 1) * aTabWidth;
+        #32:  Inc(dx, fontSpec.WordSpacing);
+        #124: if aShowEolSymbol then
+                DrawLetter
+              else
+              begin
+                //KaM uses #124 or vertical bar (|) for new lines in the LIB files,
+                //so lets do the same here. Saves complex conversions...
+                Inc(dy, lineHeight);
+                Inc(lineCount);
+                case aAlign of
+                  taLeft:   dx := aLeft;
+                  taCenter: dx := aLeft + (aWidth - lineWidth[lineCount]) div 2;
+                  taRight:  dx := aLeft + aWidth - lineWidth[lineCount];
+                end;
+                Inc(dx, aOffX);
+              end;
+      else
+        DrawLetter;
+      end;
+
+      //When we reach the end, if we painted something then we need to end it
+      if (I = Length(aText)) and (prevAtlas <> -1) then
+        glEnd;
+    end;
+  end;
+
 var
   setupClipXApplied: Boolean;
+  {$IFDEF DARWIN}
+  hasDark: Boolean;
+  hx, hy: Integer;
+  {$ENDIF}
 begin
   if (aText = '') or (aColor = $00000000) or DBG_SKIP_RENDER_TEXT then Exit;
 
   SetLength(colors, 0);
+  haloPass := False;
 
   setupClipXApplied := aWidth <> 0;
   if setupClipXApplied then
@@ -846,56 +940,29 @@ begin
   for I := 1 to lineCount do
     blockWidth := Math.Max(blockWidth, lineWidth[I]);
 
-  case aAlign of
-    taLeft:   dx := aLeft;
-    taCenter: dx := aLeft + (aWidth - lineWidth[1]) div 2;
-    taRight:  dx := aLeft + aWidth - lineWidth[1];
-    else      dx := aLeft;
-  end;
-  dy := aTop;
-  lineCount := 1;
-
-  glColor4ubv(@aColor);
-
-  K := 0;
-  prevAtlas := -1;
-  for I := 1 to Length(aText) do
+  {$IFDEF DARWIN}
+  hasDark := IsDarkColor(aColor);
+  for I := 0 to High(colors) do
+    hasDark := hasDark or ((colors[I].Color <> 0) and IsDarkColor(colors[I].Color));
+  if hasDark then
   begin
-    //Loop as there might be adjoined tags on same position
-    while (K < Length(colors)) and (I = colors[K].FirstChar) do
-    begin
-      if colors[K].Color = 0 then
-        glColor4ubv(@aColor)
-      else
-        glColor4ubv(@colors[K].Color);
-      Inc(K);
-    end;
-
-    case aText[I] of
-      #9:   dx := aLeft + (Floor((dx - aLeft) / aTabWidth) + 1) * aTabWidth;
-      #32:  Inc(dx, fontSpec.WordSpacing);
-      #124: if aShowEolSymbol then
-              DrawLetter
-            else
-            begin
-              //KaM uses #124 or vertical bar (|) for new lines in the LIB files,
-              //so lets do the same here. Saves complex conversions...
-              Inc(dy, lineHeight);
-              Inc(lineCount);
-              case aAlign of
-                taLeft:   dx := aLeft;
-                taCenter: dx := aLeft + (aWidth - lineWidth[lineCount]) div 2;
-                taRight:  dx := aLeft + aWidth - lineWidth[lineCount];
-              end;
-            end;
-    else
-      DrawLetter;
-    end;
-
-    //When we reach the end, if we painted something then we need to end it
-    if (I = Length(aText)) and (prevAtlas <> -1) then
-      glEnd;
+    // White silhouette: colour from glColor, alpha from the letter texture
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE);
+    glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_REPLACE);
+    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_PRIMARY_COLOR);
+    glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA, GL_MODULATE);
+    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA, GL_TEXTURE);
+    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_ALPHA, GL_PRIMARY_COLOR);
+    haloPass := True;
+    for hx := -1 to 1 do
+      for hy := -1 to 1 do
+        if (hx <> 0) or (hy <> 0) then
+          RenderPass(hx, hy);
+    haloPass := False;
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
   end;
+  {$ENDIF}
+  RenderPass(0, 0);
 
   if DBG_SHOW_TEXT_OUTLINES then
   begin
