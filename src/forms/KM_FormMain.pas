@@ -661,6 +661,18 @@ begin
   FormKeyDownProc(Key, Shift, not ((Key <= 255) and (Byte(Key) in fHeldKeys)));
   if Key <= 255 then
     Include(fHeldKeys, Byte(Key));
+
+  // Cocoa plays the system alert sound for keys that LCL reports as unhandled (arrows scrolling the map, F-keys...).
+  // The game has handled them above: tell LCL so (Key := 0). Not for character keys, those still need KeyPress
+  // (none of the keys below is used as a character: edits handle Backspace/Enter/Esc/Tab in KeyDown)
+  if Key in [VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_PRIOR, VK_NEXT, VK_HOME, VK_END, VK_INSERT, VK_DELETE,
+             VK_BACK, VK_RETURN, VK_ESCAPE, VK_TAB, VK_F1..VK_F24] then
+    Key := 0;
+  // The flag set in FormCreate is lost when Cocoa views are recreated (e.g. switching to fullscreen): set it again
+  MacBlockKeyBeep(Self);
+  MacBlockKeyBeep(RenderArea);
+  if ActiveControl <> nil then
+    MacBlockKeyBeep(ActiveControl);
   {$ENDIF}
 end;
 
