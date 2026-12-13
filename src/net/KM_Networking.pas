@@ -207,6 +207,7 @@ type
                           aRecipient: TKMNetHandleIndex = NET_ADDRESS_ALL; aArgumentInt: Integer = -1);
     procedure PostChat(const aText: UnicodeString; aMode: TKMChatMode; aRecipientServerIndex: TKMNetHandleIndex = NET_ADDRESS_OTHERS); overload;
     procedure PostLocalMessage(const aText: UnicodeString; aSound: TKMChatSound = csNone);
+    {$IFDEF DARWIN}procedure PostSharedSave(const aSaveName: UnicodeString);{$ENDIF}
     procedure AnnounceGameInfo(aGameTime: TDateTime; const aMap: UnicodeString);
 
     //Gameplay
@@ -245,7 +246,16 @@ uses
   KM_NetConsts, KM_Sound, KM_Log, KM_CommonUtils, KM_HandsCollection, KM_Hand,
   KM_System, KM_GameApp, KM_GameSettings,
   KM_Resource, KM_ResSound, KM_ResTexts, KM_NetworkUtils
-  {$IFDEF DARWIN}, Sockets{$ENDIF};
+  {$IFDEF DARWIN}, Sockets, KM_Game{$ENDIF};
+
+
+{$IFDEF DARWIN}
+const
+  // Shared multiplayer saves: when a player saves, a chat message with this (otherwise unused) colour markup
+  // is sent to all; other macOS players save the same game under the same name. Players of other builds only
+  // see a green chat line, so no protocol change is needed
+  SHARED_SAVE_MARK = '[$01FE02]';
+{$ENDIF}
 
 
 {$IFDEF DARWIN}
@@ -1215,6 +1225,44 @@ begin
   PacketSendS(aRecipient, mkTextTranslated, M);
   M.Free;
 end;
+
+
+{$IFDEF DARWIN}
+procedure TKMNetworking.PostSharedSave(const aSaveName: UnicodeString);
+var
+  lbl: UnicodeString;
+begin
+  if gGameSettings.Locale = 'cze' then
+    lbl := 'Hra uložena jako'
+  else
+    lbl := 'Game saved as';
+  // The name is the text after the last ': ' (file names cannot contain ':')
+  PostChat(SHARED_SAVE_MARK + lbl + ': ' + aSaveName, cmAll);
+end;
+
+
+// Save the same game when another player saved. aText is the chat text after the mark
+procedure HandleSharedSave(const aText: UnicodeString);
+var
+  I: Integer;
+  saveName: UnicodeString;
+begin
+  I := Length(aText) - 1;
+  while (I > 0) and not ((aText[I] = ':') and (aText[I+1] = ' ')) do
+    Dec(I);
+  if I <= 0 then Exit;
+  saveName := Trim(Copy(aText, I + 2, MaxInt));
+  // Only plain file names from the other player
+  if (saveName = '') or (Length(saveName) > 100) or (saveName[1] = '.') then Exit;
+  for I := 1 to Length(saveName) do
+    if (Ord(saveName[I]) < 32) or (Pos(saveName[I], '<>|"\/:*?[]') > 0) then Exit;
+  if (gGame <> nil) and gGame.Params.IsMultiPlayerOrSpec and not gGame.Params.IsReplay then
+  begin
+    gGame.Save(saveName, UTCNow);
+    gLog.AddTime('Shared MP save: ' + saveName);
+  end;
+end;
+{$ENDIF}
 
 
 procedure TKMNetworking.PostLocalMessage(const aText: UnicodeString; aSound: TKMChatSound = csNone);
@@ -2333,6 +2381,11 @@ begin
 
                 cmAll:
                   begin
+                    {$IFDEF DARWIN}
+                    if (Copy(tmpStringW, 1, Length(SHARED_SAVE_MARK)) = SHARED_SAVE_MARK)
+                    and (aSenderIndex <> fMyIndexOnServer) then
+                      HandleSharedSave(Copy(tmpStringW, Length(SHARED_SAVE_MARK) + 1, MaxInt));
+                    {$ENDIF}
                     tmpStringW := ' ('+gResTexts[TX_CHAT_ALL]+'): ' + tmpStringW;
                     chatSound := csChat;
                   end;

@@ -516,6 +516,12 @@ begin
 
   fLastSaveName := saveName; // Do this before saving so it is included in the save
   gGame.Save(saveName, UTCNow);
+  {$IFDEF DARWIN}
+  // Other macOS players save the same game too, so it can be loaded from any of the computers
+  if gGame.Params.IsMultiPlayerOrSpec and not gGame.Params.IsReplay and (gNetworking <> nil)
+  and not gNetworking.IsReconnecting then
+    gNetworking.PostSharedSave(saveName);
+  {$ENDIF}
 
   fSaves.TerminateScan; // stop scan as it is no longer needed
   SwitchPage(nil); // Close save menu after saving
