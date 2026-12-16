@@ -372,6 +372,9 @@ exports
   kam_init,
   kam_frame,
   kam_resize,
+  {$IFDEF IOS}
+  kam_set_pixel_scale,
+  {$ENDIF}
   kam_pause,
   kam_resume,
   kam_shutdown,

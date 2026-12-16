@@ -38,6 +38,9 @@ procedure kam_set_callbacks(aCallbacks: PKMHostCallbacks); cdecl;
 function kam_init(aDataDir: PAnsiChar; aWidth, aHeight: Integer): Integer; cdecl;
 procedure kam_frame; cdecl;
 procedure kam_resize(aWidth, aHeight: Integer); cdecl;
+{$IFDEF IOS}
+procedure kam_set_pixel_scale(aScale: Single); cdecl;
+{$ENDIF}
 procedure kam_pause; cdecl;
 procedure kam_resume; cdecl;
 procedure kam_shutdown; cdecl;
@@ -62,6 +65,7 @@ uses
   KM_Controls, KM_ControlsEdit,
   KM_Log, dglOpenGL, KM_ResSprites, KM_ResTypes, KM_Video, KM_Render,
   KM_AndroidSelfTest,
+  {$IFDEF IOS} KM_RenderControl, {$ENDIF}
   KMAndroidHost, KMAndroidLog;
 
 const
@@ -446,6 +450,16 @@ begin
 end;
 
 
+{$IFDEF IOS}
+// iOS: the GL view may have more pixels than the game resolution passed to kam_init/kam_resize
+// (upscaled textures render at the full display resolution, like Retina on macOS). Call before kam_resize
+procedure kam_set_pixel_scale(aScale: Single); cdecl;
+begin
+  gRenderPixelScale := Max(aScale, 0.25);
+end;
+
+
+{$ENDIF}
 procedure kam_pause; cdecl;
 begin
   if gMain <> nil then
