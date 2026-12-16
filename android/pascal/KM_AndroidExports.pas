@@ -268,6 +268,11 @@ begin
     // Touch screen has no hovering cursor: scrolling the map by holding the cursor at the screen edge
     // would trigger from the last touch point. It is re-enabled when a physical mouse is used
     IGNORE_MOUSE_SCROLLING := True;
+    {$IFDEF IOS}
+    // iOS: settings next to the game data in the app's Documents. The host makes Documents the current folder
+    // (ParamStr(0) is empty in the library); $HOME/My Games would be outside the folders the sandbox lets us write
+    FEAT_SETTINGS_IN_MYDOC := False;
+    {$ENDIF}
     ExeDir := IncludeTrailingPathDelimiter(UTF8Decode(aDataDir));
     gHostScreenWidth := aWidth;
     gHostScreenHeight := aHeight;
