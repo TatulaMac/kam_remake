@@ -38,6 +38,7 @@ type
     fMapCacheUpdater: TTMapsCacheUpdater;
     fFPS: Single;
     fFPSString: String;
+    fHostPausedGame: Boolean; // Game was paused by AppPause, AppResume continues it
     fStarted: Boolean;
 
     procedure UpdateFPS(aLatestFrameTime: Cardinal);
@@ -271,8 +272,12 @@ begin
   if (gGameApp <> nil) and (gGameApp.Game <> nil)
   and not gGameApp.Game.Params.IsMultiPlayerOrSpec
   and not gGameApp.Game.Params.IsMapEditor
-  and not gGameApp.Game.Params.IsReplay then
+  and not gGameApp.Game.Params.IsReplay
+  and not gGameApp.Game.IsPaused then
+  begin
     gGameApp.Game.IsPaused := True;
+    fHostPausedGame := True;
+  end;
 
   if gMusic <> nil then
     gMusic.Pause;
@@ -293,6 +298,10 @@ end;
 procedure TKMMain.AppResume;
 begin
   gHostAppActive := True;
+  // A touch screen has no "P" key to unpause: continue the game paused by AppPause
+  if fHostPausedGame and (gGameApp <> nil) and (gGameApp.Game <> nil) then
+    gGameApp.Game.IsPaused := False;
+  fHostPausedGame := False;
   if gMusic <> nil then
     gMusic.Resume;
 end;
