@@ -556,7 +556,12 @@ begin
       Result := ExtractFilePath(ParamStr(0));
   end
   else
+    {$IFDEF IOS}
+    // iOS: ParamStr(0) is empty in the engine library; the host sets ExeDir to the app's Documents folder
+    Result := ExeDir;
+    {$ELSE}
     Result := ExtractFilePath(ParamStr(0));
+    {$ENDIF}
 end;
 
 
