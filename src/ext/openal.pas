@@ -1953,18 +1953,32 @@ function LoadLibraryEx(Name : PChar; Flags : LongInt) : Pointer; cdecl; external
 function GetProcAddressEx(Lib : Pointer; Name : PChar) : Pointer; cdecl; external LibraryLib name 'dlsym';
 function FreeLibraryEx(Lib : Pointer) : LongInt; cdecl; external LibraryLib name 'dlclose';
 
+{$IFDEF IOS}
+// iOS: OpenAL Soft is linked into the app (no loadable libraries); its function table has every al*/alc* entry point
+function alcGetProcAddress_static(device: Pointer; funcName: PAnsiChar): Pointer; cdecl; external 'openal' name 'alcGetProcAddress';
+{$ENDIF}
+
 function LoadLibrary(Name : PChar) : TALLibHandle;
 begin
+ {$IFDEF IOS}
+ Exit(1); // Non-zero marker, nothing to load
+ {$ENDIF}
  Result := TALLibHandle(LoadLibraryEx(Name, RTLD_LAZY));
 end;
 
 function GetProcAddress(LibHandle : TALLibHandle; ProcName : PChar) : Pointer;
 begin
+ {$IFDEF IOS}
+ Exit(alcGetProcAddress_static(nil, ProcName));
+ {$ENDIF}
  Result := GetProcAddressEx(Pointer(LibHandle), ProcName);
 end;
 
 function FreeLibrary(LibHandle : TALLibHandle) : Boolean;
 begin
+ {$IFDEF IOS}
+ Exit(LibHandle <> 0);
+ {$ENDIF}
  if LibHandle = 0 then
    Result := False
   else

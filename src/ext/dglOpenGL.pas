@@ -13177,8 +13177,17 @@ function dlsym(Lib: Pointer; Name: PAnsiChar): Pointer; cdecl; external LibraryL
 {$ENDIF}
 
 
+{$IFDEF IOS}
+// iOS: gl4es is linked into the app (no loadable libraries), its lookup table has every GL entry point
+function gl4es_GetProcAddress(aName: PAnsiChar): Pointer; cdecl; external 'gl4es' name 'gl4es_GetProcAddress';
+{$ENDIF}
+
+
 function dglLoadLibrary(Name: PChar): Pointer;
 begin
+  {$IFDEF IOS}
+  Exit(Pointer(1)); // Non-nil marker, nothing to load
+  {$ENDIF}
   {$IFDEF DGL_WIN}
   Result := Pointer(LoadLibrary(Name));
   {$ENDIF}
@@ -13191,6 +13200,9 @@ end;
 
 function dglFreeLibrary(LibHandle: Pointer): Boolean;
 begin
+  {$IFDEF IOS}
+  Exit(LibHandle <> nil);
+  {$ENDIF}
   if LibHandle = nil then
     Result := False
   else
@@ -13216,8 +13228,12 @@ begin
   {$ENDIF}
 
   {$IFDEF DGL_ANDROID}
+    {$IFDEF IOS}
+    Result := gl4es_GetProcAddress(ProcName);
+    {$ELSE}
     if LibHandle <> nil then
       Result := dlsym(LibHandle, ProcName);
+    {$ENDIF}
   {$ENDIF}
 
   {$IFDEF DGL_WIN}
