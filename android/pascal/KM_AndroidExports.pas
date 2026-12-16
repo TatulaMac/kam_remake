@@ -631,6 +631,17 @@ begin
 end;
 
 
+{$IFDEF IOS}
+function ViewportCenter: TPointF;
+var
+  vp: TKMViewport;
+begin
+  vp := GameViewport;
+  Result := MakePointF(vp.ViewRect.Left + vp.ViewportClip.X / 2, vp.ViewRect.Top + vp.ViewportClip.Y / 2);
+end;
+
+
+{$ENDIF}
 function Dist(const A, B: TPointF): Single;
 begin
   Result := Hypot(A.X - B.X, A.Y - B.Y);
@@ -774,8 +785,13 @@ begin
                 fPinchMoved := True;
               if fPinchMoved then
               begin
+                {$IFDEF IOS}
+                // iOS: zoom around the screen centre and do not pan while pinching (the map jumped when zooming in)
+                ZoomViewport(fPinchStartZoom * Dist(P0, P1) / fPinchStartDist, ViewportCenter);
+                {$ELSE}
                 ZoomViewport(fPinchStartZoom * Dist(P0, P1) / fPinchStartDist, mid);
                 PanViewport(mid.X - fPinchLastMid.X, mid.Y - fPinchLastMid.Y);
+                {$ENDIF}
                 fPinchLastMid := mid;
               end;
             end;
