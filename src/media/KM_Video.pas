@@ -11,7 +11,7 @@ uses
   ;
 
 // Android: videos are played by the host (libVLC in Java), this unit keeps the queue and game-side logic
-{$IFDEF ANDROID}
+{$IFDEF KAM_MOBILE}
   {$DEFINE VIDEOS_HOST}
 {$ENDIF}
 {$IF DEFINED(VIDEOS) OR DEFINED(VIDEOS_HOST)}
@@ -129,7 +129,7 @@ uses
   KM_Render, KM_RenderTypes, KM_RenderUI, KM_ResLocales,
   KM_GameApp, KM_GameSettings,
   KM_Music, KM_Sound,
-  {$IFDEF ANDROID} KMAndroidHost, {$ENDIF}
+  {$IFDEF KAM_MOBILE} KMAndroidHost, {$ENDIF}
 
   KM_Defaults;
 
@@ -782,7 +782,7 @@ begin
     fileName := ExtractFileName(aPathRelative);
     for I := 0 to localePostfixes.Count - 1 do
     begin
-      if FindFirst({$IFDEF ANDROID}ExeDir + {$ENDIF}path + '*', faAnyFile, searchRec) = 0 then
+      if FindFirst({$IFDEF KAM_MOBILE}ExeDir + {$ENDIF}path + '*', faAnyFile, searchRec) = 0 then
       try
         repeat
           if (searchRec.Name = '.') or (searchRec.Name = '..') then
@@ -791,7 +791,7 @@ begin
           f := fileName + localePostfixes[I] + ExtractFileExt(searchRec.Name);
           if CompareStr(searchRec.Name, f) = 0 then
           begin
-            aFileName := {$IFDEF ANDROID}ExeDir{$ELSE}ExtractFilePath(ParamStr(0)){$ENDIF} + path + searchRec.Name;
+            aFileName := {$IFDEF KAM_MOBILE}ExeDir{$ELSE}ExtractFilePath(ParamStr(0)){$ENDIF} + path + searchRec.Name;
             Exit(True);
           end;
 

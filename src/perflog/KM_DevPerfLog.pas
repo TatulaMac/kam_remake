@@ -67,7 +67,7 @@ var
 
 implementation
 uses
-  {$IFNDEF ANDROID} KM_DevPerfLogForm, {$ENDIF}
+  {$IFNDEF KAM_MOBILE} KM_DevPerfLogForm, {$ENDIF}
   TypInfo, KM_Defaults, KM_RenderUI, KM_RenderAux, KM_ResFonts;
 
 
@@ -202,7 +202,7 @@ end;
 
 procedure TKMPerfLogs.SetOnFormChanged(const aValue: TKMEvent);
 begin
-  {$IFNDEF ANDROID}
+  {$IFNDEF KAM_MOBILE}
   TFormPerfLogs(fPerfLogForm).OnFormChanged := aValue;
   {$ENDIF}
 end;
@@ -350,7 +350,7 @@ end;
 
 function TKMPerfLogs.FormHeight: Integer;
 begin
-  {$IFNDEF ANDROID}
+  {$IFNDEF KAM_MOBILE}
   Result := TFormPerfLogs(fPerfLogForm).FormHeight;
   {$ELSE}
   Result := 0;
@@ -362,7 +362,7 @@ procedure TKMPerfLogs.ShowForm(aContainer: TWinControl);
 begin
   if Self = nil then Exit;
 
-  {$IFNDEF ANDROID}
+  {$IFNDEF KAM_MOBILE}
   fPerfLogForm := TFormPerfLogs.Create(aContainer);
 
   fPerfLogForm.Parent := aContainer;

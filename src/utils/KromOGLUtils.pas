@@ -3,7 +3,7 @@ unit KromOGLUtils;
 interface
 uses
   dglOpenGL,
-  {$IFDEF ANDROID}
+  {$IFDEF KAM_MOBILE}
   LCLType
   {$ELSE}
   {$IFDEF FPC} GL, LCLIntf, {$ENDIF}
@@ -224,7 +224,7 @@ end;
 
 
 procedure BuildFont(h_DC: HDC; FontSize: Integer; FontWeight: Word = FW_NORMAL);
-{$IFDEF ANDROID}
+{$IFDEF KAM_MOBILE}
 begin
   //No system fonts for GL display lists on Android
 end;

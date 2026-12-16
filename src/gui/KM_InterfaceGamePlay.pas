@@ -212,7 +212,7 @@ type
     Label_TeamName: TKMLabel;
 
     Panel_Controls: TKMPanel;
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_MOBILE}
     // Android: sidebar can be scrolled vertically when the screen is shorter than the sidebar needs
     fSidebarScroll: Integer;
     fSidebarScrollMax: Integer;
@@ -381,7 +381,7 @@ type
     procedure MouseMove(Shift: TShiftState; X,Y: Integer; var aHandled: Boolean); override;
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X,Y: Integer); override;
     procedure Resize(X,Y: Word); override;
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_MOBILE}
     procedure ScrollSidebar(aDelta: Integer);
     function IsOverScrollableSidebar(X, Y: Integer): Boolean;
     function IsFullScreenPageVisible: Boolean;
@@ -1016,7 +1016,7 @@ begin
   // Needs to be -10 when the swords are hidden so it fits 1024x576
   Panel_Controls.Top := Sidebar_Top.Height - 10 + (10+Sidebar_Middle.Height) * Byte(showSwords);
   Panel_Controls.Height := Panel_Main.Height - Panel_Controls.Top;
-  {$IFDEF ANDROID}
+  {$IFDEF KAM_MOBILE}
   fControlsBaseTop := Panel_Controls.Top;
   ApplySidebarScroll;
   {$ENDIF}
@@ -1033,7 +1033,7 @@ begin
 end;
 
 
-{$IFDEF ANDROID}
+{$IFDEF KAM_MOBILE}
 const
   // Gameplay sidebar is designed to fit 576px height (swords filler hidden)
   SIDEBAR_REQUIRED_HEIGHT = 576;

@@ -1,6 +1,6 @@
 unit KM_Main;
 {$I KaM_Remake.inc}
-{$IFDEF ANDROID}
+{$IFDEF KAM_MOBILE}
 {$I KM_MainAndroid.inc}
 {$ELSE}
 interface

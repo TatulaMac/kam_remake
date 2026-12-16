@@ -110,7 +110,7 @@ type
     procedure MapSaveEnded;
 
     procedure ManageExtrasKeys(Key: Word; Shift: TShiftState);
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_MOBILE}
   private
     // Android: left toolbar column scrolls vertically when the screen is shorter than the editor needs
     fSideScroll, fSideScrollMax: Integer;
@@ -151,7 +151,7 @@ type
   public
     constructor Create(aRender: TKMRender; var aMapSaveStarted, aMapSaveEnded: TKMEvent);
     destructor Destroy; override;
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_MOBILE}
     procedure ScrollSidebar(aDelta: Integer);
     function IsOverScrollableSidebar(X, Y: Integer): Boolean;
     {$ENDIF}
@@ -1688,7 +1688,7 @@ end;
 
 procedure TKMMapEdInterface.Resize(X,Y: Word);
 begin
-  {$IFDEF ANDROID}
+  {$IFDEF KAM_MOBILE}
   SideUnscroll;
   {$ENDIF}
   inherited;
@@ -1699,13 +1699,13 @@ begin
 
   // Put Form_History back into window, if it goes out of it
   History_UpdatePos;
-  {$IFDEF ANDROID}
+  {$IFDEF KAM_MOBILE}
   SideSnapshotAndScroll;
   {$ENDIF}
 end;
 
 
-{$IFDEF ANDROID}
+{$IFDEF KAM_MOBILE}
 const
   MAPED_SIDEBAR_REQUIRED_HEIGHT = MENU_DESIGN_Y;
 

@@ -5,7 +5,7 @@ uses
   {$IFDEF MSWINDOWS} Windows, {$ENDIF}
   KM_CommonClasses, KM_CommonTypes, KM_Points
   {$IFDEF Unix}
-  , {$IFDEF DARWIN}Controls{$ELSE}Mouse{$ENDIF} // FPC 'Mouse' unit is the text console mouse (always 0,0 on macOS)
+  , {$IFDEF KAM_MACOS}Controls{$ELSE}Mouse{$ENDIF} // FPC 'Mouse' unit is the text console mouse (always 0,0 on macOS)
   {$ENDIF}
   {$IFDEF FPC}
   {$IFDEF Unix}
@@ -118,7 +118,7 @@ const
   BORDER_MARGIN = 1.1; // How much we can zoom-out for zbLoose ZoomBehaviour
 begin
   // macOS: max zoom 1:1 (one sprite pixel per screen point), trackpad zoom is too easy to overshoot
-  fZoom := EnsureRange(aZoom, 0.01, {$IFDEF DARWIN}1{$ELSE}8{$ENDIF});
+  fZoom := EnsureRange(aZoom, 0.01, {$IFDEF KAM_MACOS}1{$ELSE}8{$ENDIF});
 
   sizeY := fMapY + TopPad;
 
@@ -407,7 +407,7 @@ begin
     if not Windows.GetCursorPos(mousePos) then Exit;
   {$ENDIF}
   {$IFDEF Unix}
-    {$IFDEF DARWIN}
+    {$IFDEF KAM_MACOS}
     MousePos := Controls.Mouse.CursorPos; // Screen coordinates, same space as Screen.Monitors
     {$ELSE}
     MousePos.X := GetMouseX;

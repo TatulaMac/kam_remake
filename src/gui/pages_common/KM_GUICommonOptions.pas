@@ -64,7 +64,7 @@ type
         CheckBox_LerpAnims: TKMCheckBox;
         CheckBox_VSync: TKMCheckBox;
         CheckBox_ShadowQuality: TKMCheckBox;
-        {$IFDEF DARWIN}
+        {$IFDEF KAM_MACOS}
         CheckBox_Upscale: TKMCheckBox; // macOS: AI upscaled textures (KM_MacHD)
         CheckBox_SmoothFont: TKMCheckBox; // macOS: AI smoothed font (KM_MacHD)
         {$ENDIF}
@@ -133,7 +133,7 @@ uses
   KM_ResTypes,
   KM_Game, KM_GameSettings, KM_GameParams, KM_GameTypes,
   KM_GameAppSettings
-  {$IFDEF DARWIN}, Dialogs, KM_MacHD {$ENDIF};
+  {$IFDEF KAM_MACOS}, Dialogs, KM_MacHD {$ENDIF};
 
 const
   SCROLL_SPEED_MULTIPLIER = 2.5;
@@ -315,7 +315,7 @@ begin
       CheckBox_ShadowQuality.OnClick := Change;
       Inc(top, 40);
 
-      {$IFDEF DARWIN}
+      {$IFDEF KAM_MACOS}
       CheckBox_Upscale := TKMCheckBox.Create(Panel_GFX, 10, top, 260, 20, HDText(htOption, gGameSettings.Locale), fntMetal);
       CheckBox_Upscale.Hint := HDText(htHint, gGameSettings.Locale);
       CheckBox_Upscale.OnClick := Change;
@@ -372,7 +372,7 @@ begin
 
   Panel_Video.Visible := gVideoPlayer.PlayerEnabled;
 
-  {$IF NOT DEFINED(VIDEOS) AND NOT DEFINED(ANDROID)} // Android plays videos through the host player
+  {$IF NOT DEFINED(VIDEOS) AND NOT DEFINED(KAM_MOBILE)} // Android/iOS play videos through the host player
   Panel_Video.Hide; //Hide panel when no videos defined
   {$IFEND}
 
@@ -621,7 +621,7 @@ begin
     CheckBox_FullFonts.Enabled     := not gResLocales.LocaleByCode(gGameSettings.Locale).NeedsFullFonts;
     CheckBox_FullFonts.Checked     := gGameSettings.GFX.LoadFullFonts or not CheckBox_FullFonts.Enabled;
     CheckBox_ShadowQuality.Checked := gGameSettings.GFX.AlphaShadows;
-    {$IFDEF DARWIN}
+    {$IFDEF KAM_MACOS}
     CheckBox_Upscale.Checked := HDSavedSetting;
     CheckBox_SmoothFont.Checked := HDSavedSetting(hoFonts);
     {$ENDIF}
@@ -720,7 +720,7 @@ begin
     gMainSettings.VSync        := CheckBox_VSync.Checked;
     gGameSettings.GFX.AlphaShadows := CheckBox_ShadowQuality.Checked;
 
-    {$IFDEF DARWIN}
+    {$IFDEF KAM_MACOS}
     if Sender = CheckBox_Upscale then
     begin
       HDSaveSetting(CheckBox_Upscale.Checked);

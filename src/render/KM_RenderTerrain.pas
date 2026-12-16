@@ -618,7 +618,7 @@ begin
 
     glDisableClientState(GL_VERTEX_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_GL4ES}
     // gl4es: don't leave VBOs bound for the following immediate mode (glBegin/glEnd) rendering
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
@@ -696,7 +696,7 @@ begin
 
     glDisableClientState(GL_VERTEX_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_GL4ES}
     // gl4es: don't leave VBOs bound for the following immediate mode (glBegin/glEnd) rendering
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
@@ -782,7 +782,7 @@ begin
 
     glDisableClientState(GL_VERTEX_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_GL4ES}
     // gl4es: don't leave VBOs bound for the following immediate mode (glBegin/glEnd) rendering
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
@@ -957,7 +957,7 @@ begin
 
     glDisableClientState(GL_VERTEX_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_GL4ES}
     // gl4es: don't leave VBOs bound for the following immediate mode (glBegin/glEnd) rendering
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
@@ -1034,7 +1034,7 @@ begin
 
     glDisableClientState(GL_VERTEX_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_GL4ES}
     // gl4es: don't leave VBOs bound for the following immediate mode (glBegin/glEnd) rendering
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
@@ -1125,7 +1125,7 @@ begin
 
     glDisableClientState(GL_VERTEX_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_GL4ES}
     // gl4es: don't leave VBOs bound for the following immediate mode (glBegin/glEnd) rendering
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);

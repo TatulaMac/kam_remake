@@ -38,7 +38,7 @@ type
     Container: TKMBinItem;
     TexType: TKMTexFormat;
     Data: TKMCardinalArray;
-    {$IFDEF DARWIN}
+    {$IFDEF KAM_MACOS}
     HDKey: string; // Cache key of the upscaled atlas (macOS "Upscaled textures")
     {$ENDIF}
   end;
@@ -118,7 +118,7 @@ type
     procedure ExportMask(const aFile: string; aIndex: Integer);
 
     procedure ClearGameResGenTemp;
-    {$IFDEF DARWIN}
+    {$IFDEF KAM_MACOS}
     procedure PrepareHD(aOnCheckTerminated: TBooleanFuncSimple = nil);
     {$ENDIF}
 
@@ -179,7 +179,7 @@ type
     destructor Destroy; override;
 
     procedure LoadMenuResources;
-    {$IFDEF DARWIN}
+    {$IFDEF KAM_MACOS}
     procedure PrepareHDGameResources(aAlphaShadows: Boolean);
     {$ENDIF}
     procedure LoadGameResources(aAlphaShadows: Boolean; aForceReload: Boolean = False);
@@ -252,7 +252,7 @@ uses
   IOUtils,
   {$ENDIF}
   StrUtils,
-  {$IFDEF DARWIN} KM_MacHD, {$ENDIF}
+  {$IFDEF KAM_MACOS} KM_MacHD, {$ENDIF}
   KromUtils,
   {$IFDEF LOAD_GAME_RES_ASYNC}
 
@@ -1379,7 +1379,7 @@ begin
   else
     texType := tfRGB5A1;
 
-  {$IFDEF DARWIN}
+  {$IFDEF KAM_MACOS}
   // Upscaled textures: prepare the atlases first, so they can be swapped for the 2x ones
   if aFillGFXData and HDActive and (fRT <> rxCustom) then
   begin
@@ -1654,7 +1654,7 @@ begin
 end;
 
 
-{$IFDEF DARWIN}
+{$IFDEF KAM_MACOS}
 // macOS "Upscaled textures": make sure every prepared atlas has a 2x copy in the cache
 // (generated once, see KM_MacHD) and remember its key for GenerateTexturesFromLoadedRXZ
 procedure TKMSpritePack.PrepareHD(aOnCheckTerminated: TBooleanFuncSimple = nil);
@@ -1706,7 +1706,7 @@ var
   SAT: TKMSpriteAtlasType;
   texID: Cardinal;
   texFilter: TKMFilterType;
-  {$IFDEF DARWIN}
+  {$IFDEF KAM_MACOS}
   hdW, hdH: Integer;
   hdData: TKMCardinalArray;
   {$ENDIF}
@@ -1722,7 +1722,7 @@ begin
         if LINEAR_FILTER_SPRITES and (fRT in [rxTrees, rxHouses, rxUnits]) then
           texFilter := ftLinear;
 
-        {$IFDEF DARWIN}
+        {$IFDEF KAM_MACOS}
         if (HDKey <> '') and HDLoad(HDKey, hdW, hdH, hdData) then
         begin
           // Same relative texture coordinates, twice the pixels
@@ -2084,7 +2084,7 @@ begin
 end;
 
 
-{$IFDEF DARWIN}
+{$IFDEF KAM_MACOS}
 // First run of the macOS "Upscaled textures": load the game sprites the same way the loader thread
 // does, only to make their 2x cache (with the progress window), then drop them again
 procedure TKMResSprites.PrepareHDGameResources(aAlphaShadows: Boolean);
@@ -2229,7 +2229,7 @@ end;
 function TKMResSprites.LoadRXASpritesAndGenTextures(aRT: TRXType): Boolean;
 begin
   Result := LoadRXASprites(aRT);
-  {$IFDEF DARWIN}
+  {$IFDEF KAM_MACOS}
   if Result then
     fSprites[aRT].PrepareHD;
   {$ENDIF}
@@ -2397,7 +2397,7 @@ begin
                           begin
                             Log('Start Load RXA ''' + RX_INFO[RXType].FileName + '.rxa''');
                             fResSprites.LoadRXASprites(RXType);
-                            {$IFDEF DARWIN}
+                            {$IFDEF KAM_MACOS}
                             fResSprites.fSprites[RXType].PrepareHD(IsTerminated);
                             {$ENDIF}
                             if Terminated then Exit;
@@ -2413,7 +2413,7 @@ begin
 
                             {$IFNDEF NO_OGL}
                             fResSprites.fSprites[RXType].MakeGFX(fAlphaShadows, 1, False, IsTerminated);
-                            {$IFDEF DARWIN}
+                            {$IFDEF KAM_MACOS}
                             fResSprites.fSprites[RXType].PrepareHD(IsTerminated);
                             {$ENDIF}
                             {$ENDIF}

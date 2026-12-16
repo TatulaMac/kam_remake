@@ -3,12 +3,12 @@ unit KM_RenderControl;
 interface
 uses
   Classes, Types,
-  {$IFNDEF ANDROID} ExtCtrls, Forms, {$ENDIF}
-  {$IFDEF ANDROID} Controls, KMAndroidHost, {$ENDIF}
+  {$IFNDEF KAM_MOBILE} ExtCtrls, Forms, {$ENDIF}
+  {$IFDEF KAM_MOBILE} Controls, KMAndroidHost, {$ENDIF}
 
   KromOGLUtils
   {$IFDEF MSWindows} , Windows, dglOpenGL  {$ENDIF}
-  {$IFDEF ANDROID} , dglOpenGL {$ELSE}
+  {$IFDEF KAM_MOBILE} , dglOpenGL {$ELSE}
   {$IFDEF Unix} , OpenGLContext, dglOpenGL {$ENDIF}
   {$ENDIF}
   {$IFDEF WDC}, Messages {$ENDIF}
@@ -21,7 +21,7 @@ type
     //Custom flicker-free Panel
     TKMRenderControl = class(TPanel)
   {$ENDIF}
-  {$IFDEF ANDROID}
+  {$IFDEF KAM_MOBILE}
     //GL context and surface are owned by the Android GLSurfaceView
     TKMRenderControl = class(TWinControl)
   {$ELSE}
@@ -40,12 +40,12 @@ type
       procedure WMSize(var Message: TWMSize); message WM_SIZE;
       procedure WMPaint(var Message: TWMPaint); message WM_PAINT;
     {$ENDIF}
-    {$IFNDEF ANDROID}
+    {$IFNDEF KAM_MOBILE}
     {$IFDEF Unix}
       procedure DoOnResize; override;
     {$ENDIF}
     {$ENDIF}
-  {$IFNDEF ANDROID}
+  {$IFNDEF KAM_MOBILE}
   published
     property OnMouseWheel; //Required for Lazarus
   {$ENDIF}
@@ -57,7 +57,7 @@ type
     {$IFDEF MSWindows}
       procedure SwapBuffers; //Already exists in TOpenGLControl for Unix
     {$ENDIF}
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_MOBILE}
       procedure SwapBuffers; //Buffers are swapped by GLSurfaceView after each frame
       procedure SetSize(aWidth, aHeight: Integer);
     {$ENDIF}
@@ -130,7 +130,7 @@ uses
 {$ENDIF}
 
 
-{$IFDEF ANDROID}
+{$IFDEF KAM_MOBILE}
   procedure TKMRenderControl.SwapBuffers;
   begin
   end;
@@ -168,7 +168,7 @@ begin
     //Let us use glPrint to output OGL text
     BuildFont(h_DC, 14, FW_SEMIBOLD);
   {$ENDIF}
-  {$IFDEF ANDROID}
+  {$IFDEF KAM_MOBILE}
     //Context is already current on the GL thread, gl4es provides desktop GL entry points
     InitOpenGL;
     ReadExtensions;

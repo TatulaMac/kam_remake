@@ -21,6 +21,19 @@
 {.$DEFINE FPC} //Define Free Pascal compiler (defined automatically by Lazarus)
 
 
+// Platform groups of the FPC ports
+// KAM_MOBILE: engine driven by a host app (no LCL forms, touch input): Android and iOS
+// KAM_GL4ES:  desktop GL rendered through gl4es on OpenGL ES: Android and iOS
+// KAM_MACOS:  macOS desktop build (FPC defines DARWIN for iOS too, so macOS-only code needs its own define)
+{$IF DEFINED(ANDROID) OR DEFINED(IOS)}
+  {$DEFINE KAM_MOBILE}
+  {$DEFINE KAM_GL4ES}
+{$IFEND}
+{$IF DEFINED(DARWIN) AND NOT DEFINED(IOS)}
+  {$DEFINE KAM_MACOS}
+{$IFEND}
+
+
 // Lazarus compiler specific settings
 {$IFDEF FPC}
   // Set FPC to work in Delphi mode
