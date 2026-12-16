@@ -38,7 +38,7 @@ type
     Container: TKMBinItem;
     TexType: TKMTexFormat;
     Data: TKMCardinalArray;
-    {$IFDEF KAM_MACOS}
+    {$IFDEF KAM_HD}
     HDKey: string; // Cache key of the upscaled atlas (macOS "Upscaled textures")
     {$ENDIF}
   end;
@@ -118,7 +118,7 @@ type
     procedure ExportMask(const aFile: string; aIndex: Integer);
 
     procedure ClearGameResGenTemp;
-    {$IFDEF KAM_MACOS}
+    {$IFDEF KAM_HD}
     procedure PrepareHD(aOnCheckTerminated: TBooleanFuncSimple = nil);
     {$ENDIF}
 
@@ -252,7 +252,7 @@ uses
   IOUtils,
   {$ENDIF}
   StrUtils,
-  {$IFDEF KAM_MACOS} KM_MacHD, {$ENDIF}
+  {$IFDEF KAM_HD} KM_MacHD, {$ENDIF}
   KromUtils,
   {$IFDEF LOAD_GAME_RES_ASYNC}
 
@@ -1379,7 +1379,7 @@ begin
   else
     texType := tfRGB5A1;
 
-  {$IFDEF KAM_MACOS}
+  {$IFDEF KAM_HD}
   // Upscaled textures: prepare the atlases first, so they can be swapped for the 2x ones
   if aFillGFXData and HDActive and (fRT <> rxCustom) then
   begin
@@ -1654,7 +1654,7 @@ begin
 end;
 
 
-{$IFDEF KAM_MACOS}
+{$IFDEF KAM_HD}
 // macOS "Upscaled textures": make sure every prepared atlas has a 2x copy in the cache
 // (generated once, see KM_MacHD) and remember its key for GenerateTexturesFromLoadedRXZ
 procedure TKMSpritePack.PrepareHD(aOnCheckTerminated: TBooleanFuncSimple = nil);
@@ -1706,7 +1706,7 @@ var
   SAT: TKMSpriteAtlasType;
   texID: Cardinal;
   texFilter: TKMFilterType;
-  {$IFDEF KAM_MACOS}
+  {$IFDEF KAM_HD}
   hdW, hdH: Integer;
   hdData: TKMCardinalArray;
   {$ENDIF}
@@ -1722,7 +1722,7 @@ begin
         if LINEAR_FILTER_SPRITES and (fRT in [rxTrees, rxHouses, rxUnits]) then
           texFilter := ftLinear;
 
-        {$IFDEF KAM_MACOS}
+        {$IFDEF KAM_HD}
         if (HDKey <> '') and HDLoad(HDKey, hdW, hdH, hdData) then
         begin
           // Same relative texture coordinates, twice the pixels
@@ -2229,7 +2229,7 @@ end;
 function TKMResSprites.LoadRXASpritesAndGenTextures(aRT: TRXType): Boolean;
 begin
   Result := LoadRXASprites(aRT);
-  {$IFDEF KAM_MACOS}
+  {$IFDEF KAM_HD}
   if Result then
     fSprites[aRT].PrepareHD;
   {$ENDIF}
@@ -2397,7 +2397,7 @@ begin
                           begin
                             Log('Start Load RXA ''' + RX_INFO[RXType].FileName + '.rxa''');
                             fResSprites.LoadRXASprites(RXType);
-                            {$IFDEF KAM_MACOS}
+                            {$IFDEF KAM_HD}
                             fResSprites.fSprites[RXType].PrepareHD(IsTerminated);
                             {$ENDIF}
                             if Terminated then Exit;
@@ -2413,7 +2413,7 @@ begin
 
                             {$IFNDEF NO_OGL}
                             fResSprites.fSprites[RXType].MakeGFX(fAlphaShadows, 1, False, IsTerminated);
-                            {$IFDEF KAM_MACOS}
+                            {$IFDEF KAM_HD}
                             fResSprites.fSprites[RXType].PrepareHD(IsTerminated);
                             {$ENDIF}
                             {$ENDIF}

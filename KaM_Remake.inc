@@ -32,6 +32,10 @@
 {$IF DEFINED(DARWIN) AND NOT DEFINED(IOS)}
   {$DEFINE KAM_MACOS}
 {$IFEND}
+// KAM_HD:     2x upscaled textures / smoothed font from a cache (KM_MacHD): made and used on macOS, used on iOS
+{$IF DEFINED(KAM_MACOS) OR DEFINED(IOS)}
+  {$DEFINE KAM_HD}
+{$IFEND}
 
 
 // Lazarus compiler specific settings

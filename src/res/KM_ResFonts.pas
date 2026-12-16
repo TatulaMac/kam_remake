@@ -161,7 +161,7 @@ uses
   {$IFDEF FPC} zstream, {$ENDIF}
   {$IFDEF WDC} ZLib, {$ENDIF}
   KM_Defaults, KM_IoPNG,
-  {$IFDEF KAM_MACOS} KM_MacHD, {$ENDIF}
+  {$IFDEF KAM_HD} KM_MacHD, {$ENDIF}
   {$IFNDEF NO_OGL}
   KM_Render,
   {$ENDIF}
@@ -369,7 +369,7 @@ procedure TKMFontSpec.GenerateTextures(aTexMode: TKMTexFormat);
 var
   I: Integer;
   textureRAM: Cardinal;
-  {$IFDEF KAM_MACOS}
+  {$IFDEF KAM_HD}
   K, N, hdW, hdH: Integer;
   jobs: TKMHDJobArray;
   keys: array of string;
@@ -381,7 +381,7 @@ begin
   // We can compute RAM usage along the way, it's practically free
   textureRAM := 0;
 
-  {$IFDEF KAM_MACOS}
+  {$IFDEF KAM_HD}
   // macOS "Smoothed font": every letter is enlarged 2x once (see KM_MacHD) and the atlas is swapped
   // for the 2x copy. Letter coordinates are relative, so text layout does not change.
   SetLength(keys, fAtlasCount);
@@ -420,7 +420,7 @@ begin
     if fAtlases[I].TexID = 0 then //Don't load atlases twice if switching from minimal to full
       if Length(fAtlases[I].TexData) <> 0 then
       begin
-        {$IFDEF KAM_MACOS}
+        {$IFDEF KAM_HD}
         if (keys[I] <> '') and HDLoad(keys[I], hdW, hdH, hdData) then
           fAtlases[I].TexID := TKMRender.GenTexture(hdW, hdH, @hdData[0], aTexMode, ftNearest, ftNearest)
         else

@@ -64,7 +64,7 @@ type
         CheckBox_LerpAnims: TKMCheckBox;
         CheckBox_VSync: TKMCheckBox;
         CheckBox_ShadowQuality: TKMCheckBox;
-        {$IFDEF KAM_MACOS}
+        {$IFDEF KAM_HD}
         CheckBox_Upscale: TKMCheckBox; // macOS: AI upscaled textures (KM_MacHD)
         CheckBox_SmoothFont: TKMCheckBox; // macOS: AI smoothed font (KM_MacHD)
         {$ENDIF}
@@ -133,7 +133,7 @@ uses
   KM_ResTypes,
   KM_Game, KM_GameSettings, KM_GameParams, KM_GameTypes,
   KM_GameAppSettings
-  {$IFDEF KAM_MACOS}, Dialogs, KM_MacHD {$ENDIF};
+  {$IFDEF KAM_HD}, Dialogs, KM_MacHD {$ENDIF};
 
 const
   SCROLL_SPEED_MULTIPLIER = 2.5;
@@ -315,7 +315,7 @@ begin
       CheckBox_ShadowQuality.OnClick := Change;
       Inc(top, 40);
 
-      {$IFDEF KAM_MACOS}
+      {$IFDEF KAM_HD}
       CheckBox_Upscale := TKMCheckBox.Create(Panel_GFX, 10, top, 260, 20, HDText(htOption, gGameSettings.Locale), fntMetal);
       CheckBox_Upscale.Hint := HDText(htHint, gGameSettings.Locale);
       CheckBox_Upscale.OnClick := Change;
@@ -621,7 +621,7 @@ begin
     CheckBox_FullFonts.Enabled     := not gResLocales.LocaleByCode(gGameSettings.Locale).NeedsFullFonts;
     CheckBox_FullFonts.Checked     := gGameSettings.GFX.LoadFullFonts or not CheckBox_FullFonts.Enabled;
     CheckBox_ShadowQuality.Checked := gGameSettings.GFX.AlphaShadows;
-    {$IFDEF KAM_MACOS}
+    {$IFDEF KAM_HD}
     CheckBox_Upscale.Checked := HDSavedSetting;
     CheckBox_SmoothFont.Checked := HDSavedSetting(hoFonts);
     {$ENDIF}
@@ -720,7 +720,7 @@ begin
     gMainSettings.VSync        := CheckBox_VSync.Checked;
     gGameSettings.GFX.AlphaShadows := CheckBox_ShadowQuality.Checked;
 
-    {$IFDEF KAM_MACOS}
+    {$IFDEF KAM_HD}
     if Sender = CheckBox_Upscale then
     begin
       HDSaveSetting(CheckBox_Upscale.Checked);

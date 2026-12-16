@@ -16,6 +16,10 @@ unit KM_MacHD;
 // The game fonts can be smoothed the same way (SmoothFonts.txt).
 // The switch is stored in ~/Library/Application Support/KaM Remake/UpscaledTextures.txt and is
 // applied at the next start: HDActive stays the same while the game runs.
+//
+// iOS: the cache is made on the Mac and copied into the app's Documents/hd (nothing is generated on
+// the device). The switches live in the host app (also in iOS Settings -> KaM Remake). A pack is loaded
+// in 2x only when it fits into the memory iOS lets the app use, otherwise it keeps its normal textures.
 interface
 uses
   KM_CommonTypes;
@@ -61,8 +65,9 @@ type
 
 implementation
 uses
-  Classes, SysUtils, Math, SyncObjs, Process, zstream,
-  Forms, Controls, StdCtrls, ComCtrls, Graphics,
+  Classes, SysUtils, Math, SyncObjs, {$IFNDEF IOS}Process, {$ENDIF}zstream,
+  {$IFNDEF IOS}Forms, Controls, StdCtrls, ComCtrls, Graphics,{$ENDIF}
+  {$IFDEF IOS}KM_Defaults,{$ENDIF}
   KM_Log, KM_IoPNG;
 
 const
@@ -85,9 +90,25 @@ var
   fLock: TCriticalSection;
 
 
+{$IFDEF IOS}
+// Switches kept by the host app (NSUserDefaults, shown in iOS Settings -> KaM Remake)
+function kam_host_pref_get(aKey: PAnsiChar): Integer; cdecl; external 'kamhost' name 'kam_host_pref_get';
+procedure kam_host_pref_set(aKey: PAnsiChar; aValue: Integer); cdecl; external 'kamhost' name 'kam_host_pref_set';
+// Memory the app can still allocate before iOS kills it (0 in the Simulator)
+function os_proc_available_memory: NativeUInt; cdecl; external 'c' name 'os_proc_available_memory';
+
+const
+  PREF_KEY: array [TKMHDOption] of PAnsiChar = ('hd_textures', 'hd_fonts');
+{$ENDIF}
+
+
 function SupportDir: string;
 begin
+  {$IFDEF IOS}
+  Result := IncludeTrailingPathDelimiter(ExeDir); // Documents, next to the game data
+  {$ELSE}
   Result := IncludeTrailingPathDelimiter(GetEnvironmentVariable('HOME')) + 'Library/Application Support/KaM Remake/';
+  {$ENDIF}
 end;
 
 
@@ -109,6 +130,9 @@ function HDSavedSetting(aOption: TKMHDOption = hoTextures): Boolean;
 var
   sl: TStringList;
 begin
+  {$IFDEF IOS}
+  Exit(kam_host_pref_get(PREF_KEY[aOption]) <> 0);
+  {$ENDIF}
   Result := False;
   if not FileExists(SettingFile(aOption)) then Exit;
   sl := TStringList.Create;
@@ -129,6 +153,10 @@ procedure HDSaveSetting(aOn: Boolean; aOption: TKMHDOption = hoTextures);
 var
   sl: TStringList;
 begin
+  {$IFDEF IOS}
+  kam_host_pref_set(PREF_KEY[aOption], Ord(aOn));
+  Exit;
+  {$ENDIF}
   ForceDirectories(SupportDir);
   sl := TStringList.Create;
   try
@@ -183,6 +211,11 @@ begin
 end;
 
 
+{$IFDEF IOS}
+function HDPackAllowed(const aKey: string): Boolean; forward;
+{$ENDIF}
+
+
 function CacheFile(const aKey: string): string;
 begin
   Result := CacheDir + aKey + '.hd';
@@ -201,6 +234,9 @@ begin
   aHeight := 0;
   SetLength(aData, 0);
   if (aKey = '') or not FileExists(CacheFile(aKey)) then Exit;
+  {$IFDEF IOS}
+  if not HDPackAllowed(aKey) then Exit;
+  {$ENDIF}
   try
     fs := TFileStream.Create(CacheFile(aKey), fmOpenRead or fmShareDenyNone);
     try
@@ -262,6 +298,7 @@ begin
 end;
 
 
+{$IFNDEF IOS}
 { Shell helpers }
 function Quote(const aText: string): string;
 begin
@@ -1293,6 +1330,146 @@ begin
 end;
 
 
+{$ELSE}
+{ iOS: no generator, the cache comes from the Mac }
+
+const
+  HD_RESERVE_MB = 600; // Left for the game itself (map, units, sounds, network) after all textures
+  // Packs in the order they get the memory (small and always visible first, the many unit animations last)
+  HD_PRIORITY: array [0..6] of string = ('Font', 'GUI', 'GUIMain', 'Tileset', 'Houses', 'Trees', 'Units');
+
+var
+  fPacksDecided: Boolean = False;
+  fPacksAllowed: array [Low(HD_PRIORITY)..High(HD_PRIORITY)] of Boolean;
+
+
+// 'Units_base_2048x2048_<hash>_v1' -> 'Units', 'Font3_...' -> 'Font'
+function PackGroup(const aKey: string): Integer;
+var
+  pack: string;
+  I: Integer;
+begin
+  pack := Copy(aKey, 1, Pos('_', aKey + '_') - 1);
+  while (pack <> '') and CharInSet(pack[Length(pack)], ['0'..'9']) do
+    SetLength(pack, Length(pack) - 1);
+  Result := -1;
+  for I := Low(HD_PRIORITY) to High(HD_PRIORITY) do
+    if SameText(HD_PRIORITY[I], pack) then
+      Exit(I);
+end;
+
+
+// Size of the atlas in the key, 0 when unknown
+function KeyPixels(const aKey: string): Int64;
+var
+  parts: TUnicodeStringArray;
+  dims: TUnicodeStringArray;
+begin
+  Result := 0;
+  parts := aKey.Split(['_']);
+  if Length(parts) < 3 then Exit;
+  dims := parts[2].Split(['x']);
+  if Length(dims) <> 2 then Exit;
+  Result := Int64(StrToIntDef(dims[0], 0)) * StrToIntDef(dims[1], 0);
+end;
+
+
+// Decides once which packs are loaded in 2x: the 2x atlases take 4x the memory of the normal ones
+procedure DecidePacks;
+var
+  sr: TSearchRec;
+  G: Integer;
+  normal, extra: array [Low(HD_PRIORITY)..High(HD_PRIORITY)] of Int64;
+  px, normalAll, avail, budget: Int64;
+begin
+  FillChar(normal, SizeOf(normal), 0);
+  FillChar(extra, SizeOf(extra), 0);
+  normalAll := 0;
+  if FindFirst(CacheDir + '*.hd', faAnyFile, sr) = 0 then
+  try
+    repeat
+      G := PackGroup(sr.Name);
+      px := KeyPixels(sr.Name);
+      if (G < 0) or (px <= 0) then Continue;
+      Inc(normal[G], px * 4);       // RGBA8
+      Inc(extra[G], px * 4 * 3);    // 2x in both directions = 4x, the normal atlas is not uploaded then
+      Inc(normalAll, px * 4);
+    until FindNext(sr) <> 0;
+  finally
+    FindClose(sr);
+  end;
+
+  avail := os_proc_available_memory;
+  // The Simulator reports 0: it uses the Mac's memory, load everything
+  if avail = 0 then
+    budget := High(Int64)
+  else
+    budget := avail - normalAll - Int64(HD_RESERVE_MB) shl 20;
+  HDLog(Format('memory available %d MB, normal textures up to %d MB, budget for 2x %d MB',
+    [avail shr 20, normalAll shr 20, Max(budget, 0) shr 20]));
+
+  for G := Low(HD_PRIORITY) to High(HD_PRIORITY) do
+  begin
+    fPacksAllowed[G] := (extra[G] > 0) and (extra[G] <= budget);
+    if fPacksAllowed[G] then
+      Dec(budget, extra[G]);
+    if extra[G] > 0 then
+      if fPacksAllowed[G] then
+        HDLog(Format('%s: 2x (%d MB more)', [HD_PRIORITY[G], extra[G] shr 20]))
+      else
+        HDLog(Format('%s: normal, not enough memory for 2x (%d MB more)', [HD_PRIORITY[G], extra[G] shr 20]));
+  end;
+  fPacksDecided := True;
+end;
+
+
+function HDPackAllowed(const aKey: string): Boolean;
+var
+  G: Integer;
+begin
+  fLock.Enter;
+  try
+    if not fPacksDecided then
+      DecidePacks;
+    G := PackGroup(aKey);
+    Result := (G >= 0) and fPacksAllowed[G];
+  finally
+    fLock.Leave;
+  end;
+end;
+
+
+procedure HDGenerate(const aPack: string; const aJobs: TKMHDJobArray; aTerminated: TBooleanFuncSimple);
+var
+  I, missing: Integer;
+begin
+  missing := 0;
+  for I := 0 to High(aJobs) do
+    if not FileExists(CacheFile(aJobs[I].Key)) then
+      Inc(missing);
+  if missing > 0 then
+    HDLog(Format('%s: %d of %d atlases are not in Documents/hd (copy the cache from the Mac with the same game data '
+      + 'and graphics settings), they stay normal', [aPack, missing, Length(aJobs)]));
+end;
+
+
+function HDProgressRunning: Boolean;
+begin
+  Result := False;
+end;
+
+
+procedure HDProgressBegin(const aGameDir, aLocale: string; aAlphaShadows: Boolean);
+begin
+end;
+
+
+procedure HDProgressEnd;
+begin
+end;
+{$ENDIF}
+
+
 { Texts of the option in all game languages }
 type
   TKMHDTexts = record
@@ -1530,9 +1707,33 @@ const
 
 
 function HDText(aText: TKMHDText; const aLocale: string): string;
+{$IFDEF IOS}
+const
+  // iOS: the cache is copied from the Mac, not made on the device
+  IOS_TEXTS: array [Boolean {Czech}, htHint..htFontRestartOff] of string = (
+    ('Game graphics enlarged 2x by AI on the Mac (copied into the hd folder). Parts that do not fit into the memory stay normal. Requires a restart.',
+     'Upscaled textures will be used after restarting the game (close it in the app switcher). They must be copied from the Mac into the hd folder of the app. Also in iOS Settings > KaM Remake.',
+     'The original textures will be used after restarting the game (close it in the app switcher).',
+     '',
+     'Game font enlarged 2x and smoothed by AI on the Mac (copied into the hd folder). Requires a restart.',
+     'The smoothed font will be used after restarting the game (close it in the app switcher).',
+     'The original font will be used after restarting the game (close it in the app switcher).'),
+    ('Grafika hry 2× zvětšená pomocí AI na Macu (nakopírovaná do složky hd). Co se nevejde do paměti, zůstane normální. Projeví se po restartu.',
+     'Vylepšená grafika se použije po restartu hry (zavři ji v přepínači aplikací). Musí být nakopírovaná z Macu do složky hd aplikace. Přepnout jde i v Nastavení iPhonu > KaM Remake.',
+     'Původní grafika se použije po restartu hry (zavři ji v přepínači aplikací).',
+     '',
+     'Písmo hry 2× zvětšené a vyhlazené pomocí AI na Macu (nakopírované do složky hd). Projeví se po restartu.',
+     'Vyhlazené písmo se použije po restartu hry (zavři ji v přepínači aplikací).',
+     'Původní písmo se použije po restartu hry (zavři ji v přepínači aplikací).'));
+{$ENDIF}
 var
   I: Integer;
 begin
+  {$IFDEF IOS}
+  if (aText in [htHint, htRestartOn, htRestartOff, htFontHint, htFontRestartOn, htFontRestartOff])
+  and (SameText(aLocale, 'eng') or SameText(aLocale, 'cze')) then
+    Exit(IOS_TEXTS[SameText(aLocale, 'cze'), aText]);
+  {$ENDIF}
   Result := HD_TEXTS[0].T[aText];
   for I := Low(HD_TEXTS) to High(HD_TEXTS) do
     if SameText(HD_TEXTS[I].Code, aLocale) then
