@@ -474,7 +474,7 @@ end;
 //This unit must not know about KromUtils because it is used by the Linux Dedicated servers
 //and KromUtils is not Linux compatible. Therefore this function is copied directly from KromUtils.
 //Do not remove and add KromUtils to uses, that would cause the Linux build to fail
-{$IFDEF ANDROID}
+{$IFDEF KAM_MOBILE}
 type
   TKMTimeSpec = record
     tv_sec: Int64;
@@ -482,7 +482,7 @@ type
   end;
 
 const
-  CLOCK_MONOTONIC = 1;
+  CLOCK_MONOTONIC = {$IFDEF DARWIN}6{$ELSE}1{$ENDIF};
 
 function clock_gettime(aClockId: Integer; aTimeSpec: Pointer): Integer; cdecl; external 'c' name 'clock_gettime';
 
@@ -504,7 +504,7 @@ begin
   Result := TimeGetTime; //Return milliseconds with ~1ms precision
   {$ENDIF}
   {$IFDEF Unix}
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_MOBILE}
     Result := Cardinal((MonotonicUsec div 1000) mod High(Cardinal));
     {$ELSE}
     Result := Cardinal(Trunc(Now * 24 * 60 * 60 * 1000) mod high(Cardinal));
@@ -520,7 +520,7 @@ var
   factor: Double;
 begin
   {$IFDEF FPC}
-    {$IFDEF ANDROID}
+    {$IFDEF KAM_MOBILE}
     Result := MonotonicUsec;
     {$ELSE}
     //Stub for now
