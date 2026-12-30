@@ -110,3 +110,9 @@ SavesCMP/
 
 # macOS build output
 /build/
+
+# macOS port: local build output (macos/scripts/*)
+/macos/logs/
+/macos/dist/
+/macos/vendor/
+/macos/patches/kam_remake/

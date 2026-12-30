@@ -1,0 +1,11 @@
+--- a/Source/PascalScriptFPC.inc	2026-12-10 19:19:09
++++ b/Source/PascalScriptFPC.inc	2026-12-10 19:19:09
+@@ -5,7 +5,7 @@
+ 
+   // KaM Android port compiles the engine with string = UnicodeString (DelphiUnicode mode), same as Delphi,
+   // so script 'string' must map to UnicodeString too (as it does in Delphi 2009+)
+-  {$IFDEF ANDROID}
++  {$IF DEFINED(ANDROID) OR DEFINED(DARWIN)}
+     {$DEFINE PS_KMR_UNICODE_STRING}
+   {$ENDIF}
+ 
