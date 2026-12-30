@@ -146,7 +146,7 @@ Phase 0 decisions: SPEC.md → User decisions (iOS 26+, iPhone + iPad, free Appl
 - A fresh clone needs `macos/scripts/setup-toolchain.sh` first (FPC + Lazarus sources), it is in the same branch.
   `build-engine.sh` fetches the PascalScript submodule and applies `patches/pascalscript` when they are missing.
 - Remotes in the working folder (since 2026-12-30, for GitHub Desktop): `origin` = the fork on GitHub, `macos-local` =
-  the macOS repo on this Mac (fetch only, push disabled). `submodule.….ignore = all` hides the PascalScript submodule:
+  the macOS repo on this Mac (fetch only, push disabled). `submodule.….ignore = all` + `git update-index --skip-worktree` hide the PascalScript submodule:
   its local commit is not on GitHub (published as a patch), so the gitlink must never be committed.
 - Source only, no .ipa: an .ipa signed with a free account runs only on the devices in its profile and carries the
   developer's name, team id and device UDIDs → **never upload a signed .ipa**. An unsigned one would be possible.
