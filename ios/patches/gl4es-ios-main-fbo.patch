@@ -1,0 +1,34 @@
+diff --git a/include/gl4esinit.h b/include/gl4esinit.h
+index 79cbb344..b4ee07f9 100644
+--- a/include/gl4esinit.h
++++ b/include/gl4esinit.h
+@@ -22,6 +22,10 @@ void set_getmainfbsize(void (APIENTRY_GL4ES *new_getMainFBSize)(int* width, int*
+ void initialize_gl4es(void);
+ // do this to uninitialize GL4ES if init constructors are disabled.
+ void close_gl4es(void);
++#ifdef __APPLE__
++// KaM iOS port: the window framebuffer is this FBO (framebuffer 0 maps to it); call with the context current
++void gl4es_setMainFBO(unsigned int fbo);
++#endif
+ // wrapped GetProcAddress
+ void* APIENTRY_GL4ES gl4es_GetProcAddress(const char *name);
+ 
+diff --git a/src/gl/framebuffers.c b/src/gl/framebuffers.c
+index b0f02993..6e800917 100644
+--- a/src/gl/framebuffers.c
++++ b/src/gl/framebuffers.c
+@@ -1336,6 +1336,14 @@ void blitMainFBO(int x, int y, int width, int height) {
+     gl4es_glViewport(vp[0], vp[1], vp[2], vp[3]);
+ }
+ 
++#ifdef __APPLE__
++// KaM iOS port: the window of an iOS GL view is an FBO (CAEAGLLayer renderbuffer), not framebuffer 0.
++// Make it gl4es' main FBO, so binding framebuffer 0 (and gl4es' own read/blit helpers) target the window.
++EXPORT void gl4es_setMainFBO(GLuint fbo) {
++    if (glstate) glstate->fbo.mainfbo_fbo = fbo;
++}
++#endif
++
+ void bindMainFBO() {
+     LOAD_GLES2_OR_OES(glBindFramebuffer);
+     LOAD_GLES2_OR_OES(glCheckFramebufferStatus);
