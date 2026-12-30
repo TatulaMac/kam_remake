@@ -18,13 +18,16 @@ LOG="$PROJ/logs/engine-$V.log"
 rm -rf "$UNITS"
 mkdir -p "$UNITS" "$OUT"
 
-# Multiplayer with the macOS build needs the same network protocol: warn when the macOS repo (origin) has
-# commits that ios-arm64 does not contain yet (merge them: git merge origin/macos-arm64).
-if git -C "$REPO" fetch -q origin macos-arm64 2>/dev/null &&
-   ! git -C "$REPO" merge-base --is-ancestor FETCH_HEAD HEAD; then
-  echo "!! WARNING: macOS branch macos-arm64 has commits missing here - iOS and macOS may not play together:"
-  git -C "$REPO" log --oneline HEAD..FETCH_HEAD | head -5
-fi
+# Multiplayer with the macOS build needs the same network protocol: warn when the macOS branch has commits that
+# this branch does not contain yet. Checked: origin (GitHub) and, if set up, macos-local (macOS repo on this Mac).
+for r in origin macos-local; do
+  if git -C "$REPO" fetch -q "$r" macos-arm64 2>/dev/null &&
+     ! git -C "$REPO" merge-base --is-ancestor FETCH_HEAD HEAD; then
+    echo "!! WARNING: $r/macos-arm64 has commits missing here - iOS and macOS may not play together"
+    echo "   (merge them: git merge $r/macos-arm64):"
+    git -C "$REPO" log --oneline HEAD..FETCH_HEAD | head -5
+  fi
+done
 
 # PascalScript submodule + the aarch64 / DelphiUnicode patch (fresh clone). An existing checkout is left alone.
 PS="$REPO/src/ext/pascalscript_submodule"

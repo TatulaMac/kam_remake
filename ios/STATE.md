@@ -122,7 +122,7 @@ Phase 0 decisions: SPEC.md → User decisions (iOS 26+, iPhone + iPad, free Appl
 - Off on iOS (KAM_MACOS only): Real-ESRGAN generator + progress window, LCL mouse, native folder dialog.
 - **Multiplayer menu shown on iOS by default** (2026-12-16; `KAM_MULTIPLAYER=0` hides it). Both builds use
   `-dDBG_SKIP_SECURE_AUTH` and the same revision r16437 (protocol r16300). `build-engine.sh` warns when
-  `origin/macos-arm64` has commits missing in `ios-arm64`. Verified in the Simulator: public server list loads,
+  `macos-arm64` (GitHub or local) has commits missing in `ios-arm64`. Verified in the Simulator: public server list loads,
   Find Server by IP → macOS console dedicated server (`../KaM Remake/src/kam_remake/build/macos-ds`) → lobby with
   hosting rights, LAN IP shown. **User confirmed iPhone ↔ Mac play including MP save + load** (2026-12-16). Not verified:
   iPhone as host. LAN discovery (UDP broadcast) needs the multicast entitlement (paid account) → manual IP.
@@ -145,6 +145,9 @@ Phase 0 decisions: SPEC.md → User decisions (iOS 26+, iPhone + iPad, free Appl
 - Signing: `ios/Signing.xcconfig` (tracked) includes `ios/Local.xcconfig` (own team + bundle id, git-ignored).
 - A fresh clone needs `macos/scripts/setup-toolchain.sh` first (FPC + Lazarus sources), it is in the same branch.
   `build-engine.sh` fetches the PascalScript submodule and applies `patches/pascalscript` when they are missing.
+- Remotes in the working folder (since 2026-12-30, for GitHub Desktop): `origin` = the fork on GitHub, `macos-local` =
+  the macOS repo on this Mac (fetch only, push disabled). `submodule.….ignore = all` hides the PascalScript submodule:
+  its local commit is not on GitHub (published as a patch), so the gitlink must never be committed.
 - Source only, no .ipa: an .ipa signed with a free account runs only on the devices in its profile and carries the
   developer's name, team id and device UDIDs → **never upload a signed .ipa**. An unsigned one would be possible.
 
