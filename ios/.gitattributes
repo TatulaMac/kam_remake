@@ -1,0 +1,3 @@
+# Patches must stay byte-exact (the PascalScript sources are CRLF)
+*.patch -text
+*.sh text eol=lf

@@ -1,0 +1,349 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		EA22D63741D8057027A920DF /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = CEE4D20B232E0E16E15AEC78 /* main.m */; };
+		5E5ABC449425DCB5EBC9647C /* KaMGLView.m in Sources */ = {isa = PBXBuildFile; fileRef = A66A845701729106A972DAD8 /* KaMGLView.m */; };
+		B3FE7B85CF426A1C263CD853 /* KaMHost.m in Sources */ = {isa = PBXBuildFile; fileRef = A972675E2C6494FA2D0787F2 /* KaMHost.m */; };
+		3AD8EC23B938D245906843F7 /* KaMViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B05451D4ECADFB9A1C69922C /* KaMViewController.m */; };
+		BA8E806DB9AB5FE73FFCABBC /* KaMPathCase.c in Sources */ = {isa = PBXBuildFile; fileRef = 71F31FEF0504E0DBADD15363 /* KaMPathCase.c */; };
+		121B2F4179DFD18DB91D6010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 42D35BC73752536E532BE199 /* Assets.xcassets */; };
+		A58448867774DAC5FEB3EF7E /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 2BCDE7636D96C966E3461026 /* Settings.bundle */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		CEE4D20B232E0E16E15AEC78 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		A66A845701729106A972DAD8 /* KaMGLView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KaMGLView.m; sourceTree = "<group>"; };
+		A972675E2C6494FA2D0787F2 /* KaMHost.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KaMHost.m; sourceTree = "<group>"; };
+		B05451D4ECADFB9A1C69922C /* KaMViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KaMViewController.m; sourceTree = "<group>"; };
+		71F31FEF0504E0DBADD15363 /* KaMPathCase.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = KaMPathCase.c; sourceTree = "<group>"; };
+		593DCDA14ADE11A73B9FB017 /* KaMEngine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KaMEngine.h; sourceTree = "<group>"; };
+		06E86ED2EE492AB5F9B0CD1C /* KaMGLView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KaMGLView.h; sourceTree = "<group>"; };
+		DD041FE1CB7819607D843955 /* KaMHost.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KaMHost.h; sourceTree = "<group>"; };
+		3028A3D250B9657CEF19E391 /* KaMViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KaMViewController.h; sourceTree = "<group>"; };
+		594BEB9B021901ADEA2D65D8 /* KaMPathCase.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KaMPathCase.h; sourceTree = "<group>"; };
+		42D35BC73752536E532BE199 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2BCDE7636D96C966E3461026 /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = wrapper.plug-in; path = Settings.bundle; sourceTree = "<group>"; };
+		7ECA4F52C504D53520A02786 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		852F9B5F38E2F25FDE71867F /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		F5BF48AA40CAD7891EB709FC /* KaM Remake.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "KaM Remake.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9EA1AC50D4B0055C110846DE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		71DC27D9F8E3B109C877BFC4 = {
+			isa = PBXGroup;
+			children = (
+				AF7FDBBE3D258A41820E0AC5 /* KaMRemake */,
+				852F9B5F38E2F25FDE71867F /* Signing.xcconfig */,
+				113236722DEE1DC96F378B9D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		113236722DEE1DC96F378B9D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F5BF48AA40CAD7891EB709FC /* KaM Remake.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AF7FDBBE3D258A41820E0AC5 /* KaMRemake */ = {
+			isa = PBXGroup;
+			children = (
+				CEE4D20B232E0E16E15AEC78 /* main.m */,
+				A66A845701729106A972DAD8 /* KaMGLView.m */,
+				A972675E2C6494FA2D0787F2 /* KaMHost.m */,
+				B05451D4ECADFB9A1C69922C /* KaMViewController.m */,
+				71F31FEF0504E0DBADD15363 /* KaMPathCase.c */,
+				593DCDA14ADE11A73B9FB017 /* KaMEngine.h */,
+				06E86ED2EE492AB5F9B0CD1C /* KaMGLView.h */,
+				DD041FE1CB7819607D843955 /* KaMHost.h */,
+				3028A3D250B9657CEF19E391 /* KaMViewController.h */,
+				594BEB9B021901ADEA2D65D8 /* KaMPathCase.h */,
+				42D35BC73752536E532BE199 /* Assets.xcassets */,
+				2BCDE7636D96C966E3461026 /* Settings.bundle */,
+				7ECA4F52C504D53520A02786 /* Info.plist */,
+			);
+			path = KaMRemake;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* KaMRemake */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 449CDAD090025738145986EB /* Build configuration list for PBXNativeTarget "KaMRemake" */;
+			buildPhases = (
+				D3C95E37FB51BEEBFB3E63BF /* Sources */,
+				9EA1AC50D4B0055C110846DE /* Frameworks */,
+				34274CC4D8480DF68A75E3AA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KaMRemake;
+			productName = "KaM Remake";
+			productReference = F5BF48AA40CAD7891EB709FC /* KaM Remake.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						CreatedOnToolsVersion = 27.3;
+					};
+				};
+			};
+			buildConfigurationList = CE36D6306C17890370B358E3 /* Build configuration list for PBXProject "KaMRemake" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 71DC27D9F8E3B109C877BFC4;
+			productRefGroup = 113236722DEE1DC96F378B9D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* KaMRemake */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		34274CC4D8480DF68A75E3AA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				121B2F4179DFD18DB91D6010 /* Assets.xcassets in Resources */,
+				A58448867774DAC5FEB3EF7E /* Settings.bundle in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D3C95E37FB51BEEBFB3E63BF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EA22D63741D8057027A920DF /* main.m in Sources */,
+				5E5ABC449425DCB5EBC9647C /* KaMGLView.m in Sources */,
+				B3FE7B85CF426A1C263CD853 /* KaMHost.m in Sources */,
+				3AD8EC23B938D245906843F7 /* KaMViewController.m in Sources */,
+				BA8E806DB9AB5FE73FFCABBC /* KaMPathCase.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		39449EDF7B151AF1BDA56BF2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		453FF012BC101FA2B9706FEF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		278C5A3EB8F05FE39E171C50 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 852F9B5F38E2F25FDE71867F /* Signing.xcconfig */;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"GLES_SILENCE_DEPRECATION=1",
+					"$(inherited)",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"\"$(SRCROOT)/vendor/ios/device/include\"",
+				);
+				INFOPLIST_FILE = KaMRemake/Info.plist;
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"\"$(SRCROOT)/build/ios/device\"",
+					"\"$(SRCROOT)/vendor/ios/device/lib\"",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"\"$(SRCROOT)/build/ios/sim\"",
+					"\"$(SRCROOT)/vendor/ios/sim/lib\"",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-lkamcore",
+					"-lgl4es",
+					"-lbass",
+					"-lvorbisfile",
+					"-lvorbis",
+					"-logg",
+					"-lopenal",
+					"-lc++",
+					"-liconv",
+					"-framework",
+					UIKit,
+					"-framework",
+					Foundation,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					OpenGLES,
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreAudio,
+					"-framework",
+					AVFoundation,
+					"-Wl,-no_fixup_chains",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KAM_BUNDLE_ID)";
+				PRODUCT_NAME = "KaM Remake";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1AD3193D2AA82BB342AF9019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 852F9B5F38E2F25FDE71867F /* Signing.xcconfig */;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"GLES_SILENCE_DEPRECATION=1",
+					"$(inherited)",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"\"$(SRCROOT)/vendor/ios/device/include\"",
+				);
+				INFOPLIST_FILE = KaMRemake/Info.plist;
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"\"$(SRCROOT)/build/ios/device\"",
+					"\"$(SRCROOT)/vendor/ios/device/lib\"",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"\"$(SRCROOT)/build/ios/sim\"",
+					"\"$(SRCROOT)/vendor/ios/sim/lib\"",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-lkamcore",
+					"-lgl4es",
+					"-lbass",
+					"-lvorbisfile",
+					"-lvorbis",
+					"-logg",
+					"-lopenal",
+					"-lc++",
+					"-liconv",
+					"-framework",
+					UIKit,
+					"-framework",
+					Foundation,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					OpenGLES,
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreAudio,
+					"-framework",
+					AVFoundation,
+					"-Wl,-no_fixup_chains",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KAM_BUNDLE_ID)";
+				PRODUCT_NAME = "KaM Remake";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CE36D6306C17890370B358E3 /* Build configuration list for PBXProject "KaMRemake" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				39449EDF7B151AF1BDA56BF2 /* Debug */,
+				453FF012BC101FA2B9706FEF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		449CDAD090025738145986EB /* Build configuration list for PBXNativeTarget "KaMRemake" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				278C5A3EB8F05FE39E171C50 /* Debug */,
+				1AD3193D2AA82BB342AF9019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

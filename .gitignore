@@ -116,3 +116,11 @@ SavesCMP/
 /macos/dist/
 /macos/vendor/
 /macos/patches/kam_remake/
+
+# iOS port: local build output and personal signing settings (ios/scripts/*)
+/ios/build/
+/ios/vendor/
+/ios/logs/
+/ios/patches/kam_remake/
+/ios/Local.xcconfig
+xcuserdata/
