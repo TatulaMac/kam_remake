@@ -1,62 +1,81 @@
-# KaM Remake for macOS (Apple Silicon)
+# KaM Remake for iPhone and iPad
 
-Native arm64 macOS port of [KaM Remake](https://github.com/reyandme/kam_remake) r16397 — the open source
-engine for *Knights and Merchants*. No Wine, no emulation: the original Pascal engine is compiled with
-Free Pascal 3.2.4 + Lazarus 4.8 (Cocoa) and runs as a normal `.app` on macOS 27.
+Native iOS / iPadOS port of [KaM Remake](https://github.com/reyandme/kam_remake) r16397 — the open source engine for
+*Knights and Merchants*. No emulation: the original Pascal engine is compiled with Free Pascal 3.2.4 for
+`arm64-apple-ios` and runs in a small Objective-C host app (OpenGL through gl4es, sound through OpenAL Soft).
 
-This branch (`macos-arm64`) builds on the FPC/Android port by
-[Vadim170](https://github.com/Vadim170/kam-remake-android), which is still included (see below).
+> This is the branch `ios-arm64`. Looking for the **macOS** version? → branch
+> [`macos-arm64`](https://github.com/TatulaMac/kam_remake/tree/macos-arm64) and
+> [Releases](https://github.com/TatulaMac/kam_remake/releases).
 
-**Game data is not included** — you need your own copy of *Knights and Merchants* and the KaM Remake
-installer from [kamremake.com](https://www.kamremake.com/download/) (same revision as the engine, r16397).
+**Game data is not included** — you need your own copy of *Knights and Merchants* and the KaM Remake installer from
+[kamremake.com](https://www.kamremake.com/download/) (same revision as the engine, r16397).
 
-![Main menu on macOS](macos/docs/main-menu-macos.png)
+**There is no `.ipa` to download.** Build the app with Xcode and sign it with your own Apple ID; a free one is enough.
 
-## Download and install
+Status: plays on an iPhone 12 (iOS 27.3), including multiplayer with the macOS version. iPad only tested in the
+Simulator. Full list, limitations and licenses: [ios/docs/RELEASE-NOTES.md](ios/docs/RELEASE-NOTES.md).
 
-1. Download `KaM-Remake-r<rev>-arm64.dmg` from **Releases**, drag *KaM Remake* to Applications.
-2. The app is ad-hoc signed only (not notarized): first start via System Settings → Privacy & Security →
-   "Open Anyway" (or `xattr -cr "/Applications/KaM Remake.app"`).
-3. On the first start choose the folder with the KaM Remake game data (the folder that contains `data/`).
+## ⚠️ HD graphics need a lot of memory
 
-## What is different from the Windows version
+The optional HD (2x) graphics are off by default. The game loads only the HD parts that fit into the memory of the
+device, but **long games and big maps with HD have not been tested**. On devices with little RAM (4 GB, e.g. iPhone 12
+and 13) iOS may close the game during play, and progress since the last save is lost. Keep autosave on, save often, or
+play without HD. Details: [release notes](ios/docs/RELEASE-NOTES.md#️-hd-graphics-and-memory).
 
-- Native Cocoa window, Retina, trackpad / mouse-wheel zoom, edge scrolling, macOS folder picker for the data.
-- LAN multiplayer between Macs (the lobby shows the host's LAN address; manual IP works too).
-- Multiplayer saves are shared: when one Mac saves, the other Macs save the same game under the same name.
-- Optional AI-upscaled sprites and smoothed font (Real-ESRGAN, bundled; Settings → Graphics).
-- Text input with diacritics, no system alert sound on key presses, white halo for dark-coloured text.
+## Build and install
 
-Full list, limitations and licenses: [macos/docs/RELEASE-NOTES.md](macos/docs/RELEASE-NOTES.md).
-
-## Build from source
-
-Needs an Apple Silicon Mac, Xcode or Command Line Tools and Homebrew (`brew install fpc` to bootstrap).
+You need an Apple Silicon Mac, Xcode 27 with the iOS platform, the Command Line Tools (`xcode-select --install`),
+Homebrew, and an iPhone / iPad with iOS 26 or newer.
 
 ```sh
-git clone --branch macos-arm64 --filter=blob:none https://github.com/TatulaMac/kam_remake.git
+brew install fpc cmake ninja
+git clone --branch ios-arm64 --filter=blob:none https://github.com/TatulaMac/kam_remake.git
 cd kam_remake
-macos/scripts/setup-toolchain.sh   # FPC + lazbuild into ~/kam-toolchain, ~25 min, once
-macos/scripts/dmg.sh               # build + bundle + macos/dist/KaM-Remake-r<rev>-arm64.dmg
+macos/scripts/setup-toolchain.sh          # Free Pascal compiler into ~/kam-toolchain, once
+ios/scripts/setup-ios-toolchain.sh all    # Free Pascal units for iOS, once
+ios/scripts/build-deps.sh all             # gl4es, OpenAL Soft, ogg, vorbis, once
 ```
 
-Details (Czech): [macos/README-mac.md](macos/README-mac.md). Project state and history of the port:
-[macos/STATE.md](macos/STATE.md), [macos/BUILD_LOG.md](macos/BUILD_LOG.md), fork survey:
-[macos/docs/FORKS.md](macos/docs/FORKS.md).
+Try it in the Simulator (`ios/build/app/sim/KaM Remake.app`, drag it onto the Simulator window):
+
+```sh
+ios/scripts/build-engine.sh sim
+ios/scripts/build-app.sh sim
+```
+
+On your device:
+
+1. Sign in to Xcode (Settings → Accounts) and create `ios/Local.xcconfig` with your team id and **your own** bundle id:
+
+   ```
+   DEVELOPMENT_TEAM = ABCDE12345
+   KAM_BUNDLE_ID = com.example.kamremake
+   ```
+
+2. Connect the device, trust the Mac, turn on Settings → Privacy & Security → Developer Mode.
+3. Build, install, copy the game data (the folder that contains `data/`):
+
+   ```sh
+   ios/scripts/install-device.sh --build
+   ios/scripts/copy-data-device.sh "$HOME/Games/KaM Remake"
+   ```
+
+4. First start: Settings → General → VPN & Device Management → trust your Apple ID.
+
+With a free Apple ID the signature is valid for 7 days. Then run `ios/scripts/install-device.sh --build` again; do not
+delete the app, so your saves and game data stay.
+
+Step-by-step guide, touch controls, multiplayer and HD graphics (Czech): [ios/README-ios.md](ios/README-ios.md).
+Project state and history of the port: [ios/STATE.md](ios/STATE.md), [ios/BUILD_LOG.md](ios/BUILD_LOG.md).
 
 ## Credits
 
 - [KaM Remake](https://github.com/reyandme/kam_remake) by the KaM Remake team; original game by Joymania / TopWare.
-- FPC/Android port by Vadim Makarov ([Vadim170/kam-remake-android](https://github.com/Vadim170/kam-remake-android)).
-- macOS port by TatulaMac together with **Claude** (Anthropic's AI model, working in
-  [Claude Code](https://claude.com/claude-code)). Claude wrote the port code, build scripts and documentation;
-  every macOS commit carries `Co-Authored-By: Claude`. The working instructions Claude followed are in
-  [macos/CLAUDE.md](macos/CLAUDE.md).
+- FPC/Android port by Vadim Makarov ([Vadim170/kam-remake-android](https://github.com/Vadim170/kam-remake-android)),
+  still included in `android/`; its touch control and mobile game loop are the base of the iOS version.
+- macOS and iOS port by TatulaMac together with **Claude** (Anthropic's AI model, working in
+  [Claude Code](https://claude.com/claude-code)). Claude wrote the port code, build scripts and documentation. The
+  working instructions Claude followed are in [ios/CLAUDE.md](ios/CLAUDE.md).
 
 License: GNU AGPL v3 ([LICENSE.txt](LICENSE.txt)) · original readme: [README.KaM_Remake.md](README.KaM_Remake.md)
-
-## Android
-
-The FPC/Android port this branch is based on is still in the source tree (`android/`), but it is not built or
-tested here. For the Android version use the original repository
-[Vadim170/kam-remake-android](https://github.com/Vadim170/kam-remake-android) ([android/README.md](android/README.md)).
