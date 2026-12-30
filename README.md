@@ -21,7 +21,7 @@ Simulator. Full list, limitations and licenses: [ios/docs/RELEASE-NOTES.md](ios/
 The optional HD (2x) graphics are off by default. The game loads only the HD parts that fit into the memory of the
 device, but **long games and big maps with HD have not been tested**. On devices with little RAM (4 GB, e.g. iPhone 12
 and 13) iOS may close the game during play, and progress since the last save is lost. Keep autosave on, save often, or
-play without HD. Details: [release notes](ios/docs/RELEASE-NOTES.md#️-hd-graphics-and-memory).
+play without HD. Details: [release notes](ios/docs/RELEASE-NOTES.md).
 
 ## Build and install
 
@@ -62,6 +62,8 @@ On your device:
    ```
 
 4. First start: Settings → General → VPN & Device Management → trust your Apple ID.
+
+The whole preparation takes roughly 10 minutes on an M4 Mac (plus downloads); later builds take under a minute.
 
 With a free Apple ID the signature is valid for 7 days. Then run `ios/scripts/install-device.sh --build` again; do not
 delete the app, so your saves and game data stay.

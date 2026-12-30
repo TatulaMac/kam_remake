@@ -151,3 +151,16 @@
 - iPhone in game with HD (Battle Tutorial, ~3 min, defeat): loading peak warning at 1746 MB footprint / 351 MB
   available; game start 1401 MB, after 2 min 1541 MB / 556 MB available; no crash. Decision: reserve 600 MB stays,
   Houses/Units normal on iPhone 12.
+
+## 2026-12-30 – Phase 7: prepared for GitHub
+- macOS branch merged (docs/scripts only). iOS part moved into the engine repo (`ios/`), working folder uses symlinks.
+- Personal data (names, team id, paths, IP) removed from the docs; team + bundle id → `ios/Local.xcconfig` (ignored).
+- PascalScript patch has CRLF context: without `*.patch -text` (ios/.gitattributes) git would convert it to LF and a
+  clone could not apply it.
+- HD memory risk (long games / big maps not tested) documented; footer text in the iOS Settings extended.
+- Clean test: toolchain built from scratch (3 min), public GitHub clone + the new commits (git bundle), iOS units
+  (97 s), libraries (46 s), engine sim + device (28 s each), app sim, unsigned device build: all OK. The app from
+  the clone reaches the main menu in the Simulator (iPhone 18 Pro, iOS 27.3).
+- `git clone` of this local repo fails (old upstream blobs missing, partial clone of the macOS repo). The new commits
+  are complete, so a push is not affected.
+- Decision: source only, no .ipa.

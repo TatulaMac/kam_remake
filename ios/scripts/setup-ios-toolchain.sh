@@ -24,7 +24,7 @@ JOBS="$(sysctl -n hw.ncpu)"
 LOGS="$PROJ/logs"
 mkdir -p "$LOGS" "$TC/ios/sdk"
 
-[ -x "$PP" ] || { echo "FPC not found at $PP: run macos/scripts/setup-toolchain.sh first (once, ~25 min)"; exit 1; }
+[ -x "$PP" ] || { echo "FPC not found at $PP: run macos/scripts/setup-toolchain.sh first (once)"; exit 1; }
 FPCVER="$("$PP" -iV)"
 
 ln -sfn "$(xcrun --sdk iphoneos --show-sdk-path)" "$TC/ios/sdk/iPhoneOS.sdk"
