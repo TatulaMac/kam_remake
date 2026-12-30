@@ -43,7 +43,7 @@ HD graphics are **off by default**. Please read this before you switch them on, 
 - HD textures cannot be created on the device, only copied from the macOS build.
 
 ## Building
-See [README.md](../../README.md) (short) and [ios/README-ios.md](../README-ios.md) (Czech, step by step).
+See [README.md](https://github.com/TatulaMac/kam_remake/blob/ios-arm64/README.md) (short) and [ios/README-ios.md](https://github.com/TatulaMac/kam_remake/blob/ios-arm64/ios/README-ios.md) (Czech, step by step).
 
 ## Licenses
 - KaM Remake engine and this port: GNU AGPL-3.0 (`LICENSE.txt`); source = this repository, branch `ios-arm64`.
