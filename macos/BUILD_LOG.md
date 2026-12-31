@@ -159,3 +159,9 @@ Fixes, in order of appearance (each = one commit on `macos-arm64`, exported to `
 - Cause: SortCustom(keyArray, …) passes the dynamic array variable to an untyped var → sorts the pointer. Same in
   KM_AIGeneral and KM_ScriptSound. Fix: pass keyArray[0] (if Length > 1). Standalone FPC test: old call changes the
   pointer, new call sorts. Shared save code was not the cause.
+
+## 2026-12-31 – Release package without debug info
+- The released executable still had its debug map (absolute source paths of the build Mac). `bundle.sh` now strips it
+  (`strip -S`) and stops when paths or the user name of the build Mac are left anywhere in the .app.
+- r16437 repacked from the same build: machine code (`__TEXT,__text`) identical to the released one, 3 MB smaller
+  executable, starts and loads all resources. The unstripped executable stays in `build/macos` (crash symbolizing).

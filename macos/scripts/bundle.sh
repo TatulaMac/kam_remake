@@ -29,6 +29,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resourc
 
 # Executable
 cp "$BUILD/$EXE_NAME" "$APP/Contents/MacOS/$EXE_NAME"
+# Remove the debug map: it holds the absolute paths (incl. the user name) of the Mac the game was built on.
+# The unstripped executable stays in build/macos (keep it to symbolize crash reports with atos).
+strip -S "$APP/Contents/MacOS/$EXE_NAME" 2>/dev/null
 
 # Libraries: copy real files (not symlinks); ids are already @rpath/<name>,
 # executable has LC_RPATH @executable_path/../Frameworks
@@ -77,6 +80,11 @@ cat > "$APP/Contents/Info.plist" <<EOF
 </dict>
 </plist>
 EOF
+
+# Nothing personal may be published: stop when the user name or the source path of this Mac is left anywhere
+if LEFT="$(grep -ralF -e "$(id -un)" -e "$SRC" "$APP")"; then
+  echo "ERROR: user name or paths of this Mac in:"; echo "$LEFT"; exit 1
+fi
 
 # Ad-hoc signing (inside-out), clear quarantine for local testing
 for f in "$APP/Contents/Frameworks/"*.dylib; do codesign --force --sign - "$f"; done
