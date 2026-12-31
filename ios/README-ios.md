@@ -6,7 +6,7 @@ nakopíruješ do ní svoje vlastní.
 > Stav: funguje na iPhonu 12 s iOS 27.3 (podpis zdarma s Apple ID) a v Simulatoru (iPhone i iPad). Na skutečném iPadu
 > zatím nevyzkoušeno. S HD grafikou čti [upozornění na paměť](#hd-pamet) v kapitole 9.
 
-Hotová aplikace (`.ipa`) ke stažení není: každý si hru sestaví a podepíše sám za sebe, viz kapitoly 1 a 3.
+Hru si můžeš sestavit na Macu (kapitoly 1 až 3), nebo bez Macu nainstalovat nepodepsanou `.ipa` (kapitola 10).
 Příkazy se spouštějí ve složce repozitáře (`cd kam_remake`).
 
 ## 1. Sestavení na Macu (Terminál)
@@ -208,7 +208,29 @@ posledního uložení.
 - Pro dlouhé hry, velké mapy a multiplayer na iPhonu se 4 GB RAM doporučujeme hrát bez HD.
 - Bez HD hra v menu zabere asi 750 MB z přibližně 2,1 GB, které iPhone 12 aplikaci dovolí.
 
-## 10. Co zatím nefunguje
+## 10. Instalace bez Macu (soubor .ipa)
+
+Soubor `KaM-Remake-r<verze>-ios-unsigned.ipa` je na GitHubu v **Releases**. Není podepsaný, iOS ho sám nenainstaluje.
+Podepíše ho pomocný program tvým Apple ID, např. [Sideloadly](https://sideloadly.io/) (Windows i macOS). Je to program
+třetí strany a chce přihlášení k Apple ID, zvaž proto použití zvláštního účtu.
+
+1. Nainstaluj program, připoj iPhone / iPad kabelem a potvrď důvěru počítači.
+2. Otevři v něm soubor `.ipa`, zadej Apple ID a spusť instalaci.
+3. Na zařízení: Nastavení → Soukromí a zabezpečení → **Režim pro vývojáře**, potom Nastavení → Obecné →
+   Správa VPN a zařízení → tvoje Apple ID → Důvěřovat.
+4. Hru jednou spusť. Oznámí, že chybí data, a vytvoří si složku.
+5. Do té složky nakopíruj ze své hry (r16397) složky `data, Campaigns, Maps, MapsMP, Music, Sounds, Tutorials` –
+   přímo je, ne složku, ve které jsou. Aplikace Soubory → Na mém iPhonu / iPadu → KaM Remake (např. z flashky nebo
+   cloudu), na Windows Apple Devices nebo iTunes → zařízení → Sdílení souborů → KaM Remake.
+6. Hru úplně zavři a spusť znovu.
+
+Po 7 dnech nainstaluj stejnou `.ipa` stejným programem a stejným Apple ID **přes stávající aplikaci**. Hru nemaž, přišel
+bys o uložené hry i data. HD grafika se bez Macu vytvořit nedá.
+
+Sestavení `.ipa` na Macu: `ios/scripts/build-ipa.sh` → `ios/build/ipa/`. **Nikdy nezveřejňuj podepsanou aplikaci**
+z `ios/build/app/device`: obsahuje jméno, Team ID a identifikátory zařízení.
+
+## 11. Co zatím nefunguje
 
 - úvodní videa (přeskakují se),
 - automatické hledání her v místní síti (potřebuje placený vývojářský účet, adresa se zadává ručně),

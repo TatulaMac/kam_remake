@@ -11,7 +11,11 @@ Native iOS / iPadOS port of [KaM Remake](https://github.com/reyandme/kam_remake)
 **Game data is not included** — you need your own copy of *Knights and Merchants* and the KaM Remake installer from
 [kamremake.com](https://www.kamremake.com/download/) (same revision as the engine, r16397).
 
-**There is no `.ipa` to download.** Build the app with Xcode and sign it with your own Apple ID; a free one is enough.
+Two ways to get it on your device, both work with a free Apple ID:
+
+- **No Mac:** download the unsigned `.ipa` from [Releases](https://github.com/TatulaMac/kam_remake/releases) and sign
+  it with a sideloading tool, see [Install the .ipa](#install-the-ipa-without-a-mac).
+- **With a Mac:** build it yourself with Xcode, see [Build and install](#build-and-install).
 
 Status: plays on an iPhone 12 (iOS 27.3), including multiplayer with the macOS version. iPad only tested in the
 Simulator. Full list, limitations and licenses: [ios/docs/RELEASE-NOTES.md](ios/docs/RELEASE-NOTES.md).
@@ -22,6 +26,26 @@ The optional HD (2x) graphics are off by default. The game loads only the HD par
 device, but **long games and big maps with HD have not been tested**. On devices with little RAM (4 GB, e.g. iPhone 12
 and 13) iOS may close the game during play, and progress since the last save is lost. Keep autosave on, save often, or
 play without HD. Details: [release notes](ios/docs/RELEASE-NOTES.md).
+
+## Install the .ipa (without a Mac)
+
+The `.ipa` is **not signed**, iOS does not install it directly. A sideloading tool signs it with your own Apple ID, for
+example [Sideloadly](https://sideloadly.io/) (Windows and macOS). These are third-party tools, not part of this
+project; they ask for an Apple ID, so consider using a separate one.
+
+1. Install the tool, connect the iPhone / iPad with a cable and trust the computer.
+2. Open `KaM-Remake-r<rev>-ios-unsigned.ipa` in the tool, enter your Apple ID and start the installation.
+3. On the device: Settings → Privacy & Security → **Developer Mode** (the device restarts), then Settings → General →
+   VPN & Device Management → trust your Apple ID.
+4. Start KaM Remake once. It says that the game data is missing and creates its folder.
+5. Copy the folders `data, Campaigns, Maps, MapsMP, Music, Sounds, Tutorials` of your KaM Remake r16397 installation
+   (about 1 GB) into that folder — the folders themselves, not the folder they are in:
+   - with the Files app on the device (On My iPhone / iPad → KaM Remake), e.g. from a USB drive or cloud storage, or
+   - Windows: Apple Devices or iTunes → your device → File Sharing → KaM Remake.
+6. Close the app completely and start it again.
+
+With a free Apple ID the app stops starting after 7 days. Install the same `.ipa` again with the same tool and the same
+Apple ID **over the existing app**; do not delete the app, or your saves and game data are lost.
 
 ## Build and install
 

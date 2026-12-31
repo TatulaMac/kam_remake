@@ -148,10 +148,15 @@ Phase 0 decisions: SPEC.md → User decisions (iOS 26+, iPhone + iPad, free Appl
 - Remotes in the working folder (since 2026-12-30, for GitHub Desktop): `origin` = the fork on GitHub, `macos-local` =
   the macOS repo on this Mac (fetch only, push disabled). `submodule.….ignore = all` + `git update-index --skip-worktree` hide the PascalScript submodule:
   its local commit is not on GitHub (published as a patch), so the gitlink must never be committed.
-- Source only, no .ipa: an .ipa signed with a free account runs only on the devices in its profile and carries the
-  developer's name, team id and device UDIDs → **never upload a signed .ipa**. An unsigned one would be possible.
+- **Unsigned .ipa** (user decision 2026-12-31, for testers without a Mac): `scripts/build-ipa.sh` →
+  `ios/build/ipa/KaM-Remake-r<rev>-ios-unsigned.ipa` + the matching `.dSYM` (keep it for every published .ipa, needed
+  to symbolize testers' crashes: `atos`). The script fails when a signature or a path of this Mac is inside.
+  **Never upload a signed app/.ipa** (developer's name, team id, device UDIDs).
+- First start without data: help screen + `Documents/Copy game data here.txt`, so the Files app shows the folder.
 
 ## Exact next step
-Publish (only on the user's word): push branch `ios-arm64` to the fork TatulaMac/kam_remake, tag + pre-release with
-`docs/RELEASE-NOTES.md`, no binary. Then link the iOS branch from the README on `macos-arm64`.
-Open: a longer HD game on a 4 GB iPhone, a device with more RAM (expected: Houses, then Units in HD).
+Branch `ios-arm64` is on GitHub since 2026-12-30. The user pushes new commits with GitHub Desktop, then creates the
+pre-release `ios-r16437-1` (target `ios-arm64`) with `docs/RELEASE-NOTES.md` and the .ipa, and turns on Issues.
+Then link the iOS branch from the README on `macos-arm64`.
+Open: the .ipa in a sideloading tool on a real device; iPad on real hardware; a longer HD game on a 4 GB iPhone;
+a device with more RAM (expected: Houses, then Units in HD).

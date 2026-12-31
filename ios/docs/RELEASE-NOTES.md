@@ -3,8 +3,9 @@
 Native arm64 port of KaM Remake r16437 for iOS / iPadOS 26 and newer (branch `ios-arm64`, based on
 reyandme/kam_remake r16397 + the FPC/Android port by Vadim170 (Vadim Makarov) + the macOS port in this fork).
 
-**Source only.** There is no `.ipa` to download: you build the app with Xcode and sign it with your own Apple ID
-(a free one is enough). **Game data is not included** – you need your own *Knights and Merchants* and the KaM Remake
+The attached `.ipa` is **unsigned**: sign and install it with your own Apple ID (a free one is enough) in a sideloading
+tool such as Sideloadly, or build the app yourself with Xcode. Step by step:
+[README](https://github.com/TatulaMac/kam_remake/blob/ios-arm64/README.md). **Game data is not included** – you need your own *Knights and Merchants* and the KaM Remake
 r16397 data.
 
 ## What works
@@ -33,14 +34,18 @@ HD graphics are **off by default**. Please read this before you switch them on, 
 - For long games, big maps and multiplayer on a 4 GB device we recommend playing without HD.
 
 ## Tested on
-- iPhone 12, iOS 27.3 (real device). iPhone 18 Pro and iPad Pro 11" only in the Simulator – **no real iPad yet**.
+- iPhone 12, iOS 27.3 (real device, installed with Xcode; the `.ipa` has not been tried in a sideloading tool yet). iPhone 18 Pro and iPad Pro 11" only in the Simulator – **no real iPad yet**.
 
 ## Known limitations
 - With a free Apple ID the app stops starting after 7 days; build and install it again, the data stays.
 - No automatic search for LAN games (needs an entitlement of a paid developer account) – type the IP address.
 - Hosting a multiplayer game on the iPhone has not been tested.
 - Intro videos are skipped; HTTPS is disabled (the game uses HTTP).
-- HD textures cannot be created on the device, only copied from the macOS build.
+- HD textures cannot be created on the device, only copied from the macOS build – without a Mac there is no HD.
+
+## Reporting problems
+Please send: device model, iOS / iPadOS version, how you installed the app, what you did, whether HD was on, and the
+files from the `Logs` folder (Files app → On My iPhone / iPad → KaM Remake → Logs).
 
 ## Building
 See [README.md](https://github.com/TatulaMac/kam_remake/blob/ios-arm64/README.md) (short) and [ios/README-ios.md](https://github.com/TatulaMac/kam_remake/blob/ios-arm64/ios/README-ios.md) (Czech, step by step).
@@ -54,6 +59,7 @@ See [README.md](https://github.com/TatulaMac/kam_remake/blob/ios-arm64/README.md
   [minimp3](https://github.com/lieff/minimp3) (CC0).
 - `libbass.a` is not the commercial BASS library but a small open re-implementation of the functions the game uses
   (`android/native/bass_android.c`).
+- The full license texts are in the app as `Licenses.txt` (unpack the `.ipa` like a zip file).
 
 ## Credits
 - KaM Remake: the KaM Remake team (https://github.com/reyandme/kam_remake), original game by Joymania / TopWare.

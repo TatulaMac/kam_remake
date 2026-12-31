@@ -164,3 +164,11 @@
 - `git clone` of this local repo fails (old upstream blobs missing, partial clone of the macOS repo). The new commits
   are complete, so a push is not affected.
 - Decision: source only, no .ipa.
+
+## 2026-12-31 – Unsigned .ipa
+- User pushed `ios-arm64` with GitHub Desktop; GitHub = local (checked), device build from a GitHub clone OK.
+- User: many people have no Mac and want an .ipa → `scripts/build-ipa.sh` (unsigned, stripped, license texts inside).
+- gl4es had 29 absolute source paths (`__FILE__`) in the binary → `-ffile-prefix-map` in build-deps.sh, libs rebuilt.
+- Host: note file in the empty Documents, Windows hint on the help screen, no container path on real devices.
+- Checked: no signature, no paths / names, ad hoc re-signing verifies, first start without data in the Simulator, the
+  Files app shows the folder. Not tried: a sideloading tool on a real device.
