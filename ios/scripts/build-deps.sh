@@ -60,19 +60,22 @@ build_variant() { # $1 = device|sim, then libs
   local cm=(-Wno-dev -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=$sysroot -DCMAKE_OSX_ARCHITECTURES=arm64
             -DCMAKE_OSX_DEPLOYMENT_TARGET="$IOS_MIN" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$out"
             -DCMAKE_PREFIX_PATH="$out" -DCMAKE_FIND_ROOT_PATH="$out" -DBUILD_SHARED_LIBS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5)
+  # No absolute paths of this Mac in the binaries (__FILE__ in gl4es / OpenAL Soft); quoted: the path may have spaces
+  local map="\"-ffile-prefix-map=$PROJ/=\""
+  cm+=(-DCMAKE_CXX_FLAGS="$map")
   # cmake_build <name> <source dir> [cmake options...]
   cmake_build() {
     local name="$1" s="$2"; shift 2
     local b="$BUILD/$name-$v" log="$LOGS/deps-$name-$v.log"
     echo "== $v: $name (log: $log)"
     rm -rf "$b"
-    { cmake -S "$s" -B "$b" "${cm[@]}" "$@" && ninja -C "$b"; } > "$log" 2>&1 || { tail -30 "$log"; exit 1; }
+    { cmake -S "$s" -B "$b" "${cm[@]}" -DCMAKE_C_FLAGS="$map" "$@" && ninja -C "$b"; } > "$log" 2>&1 || { tail -30 "$log"; exit 1; }
   }
   for lib in "$@"; do
     case "$lib" in
       gl4es)
         cmake_build gl4es "$SRC/gl4es" -DSTATICLIB=ON -DNOEGL=ON -DNOX11=ON -DGBM=OFF -DDEFAULT_ES=2 \
-          -DCMAKE_C_FLAGS="-g -Wno-deprecated-declarations"
+          -DCMAKE_C_FLAGS="$map -g -Wno-deprecated-declarations"
         # gl4es writes its library into <source>/lib, not into the build dir
         cp "$SRC/gl4es/lib/libGL.a" "$out/lib/libgl4es.a"
         rm -rf "$out/include/gl4es"; mkdir -p "$out/include/gl4es"
@@ -98,7 +101,7 @@ build_variant() { # $1 = device|sim, then libs
         echo "== $v: bass (BASS subset shim)"
         local o="$BUILD/bass-$v"; rm -rf "$o"; mkdir -p "$o"
         xcrun --sdk $sysroot clang -target arm64-apple-ios"$IOS_MIN"$( [ "$v" = sim ] && echo -simulator ) \
-          -O2 -g -Wall -Wno-unused-function -I"$MINIMP3" -I"$out/include" \
+          -ffile-prefix-map="$REPO/=" -O2 -g -Wall -Wno-unused-function -I"$MINIMP3" -I"$out/include" \
           -c "$ENGINE/android/native/bass_android.c" -o "$o/bass_android.o" > "$LOGS/deps-bass-$v.log" 2>&1 \
           || { cat "$LOGS/deps-bass-$v.log"; exit 1; }
         rm -f "$out/lib/libbass.a"
