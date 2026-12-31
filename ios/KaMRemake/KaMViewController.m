@@ -40,6 +40,18 @@ static BOOL HasGameData(NSString *dir) {
     _dataDir = DocumentsDir();
     KaMHostLogf(@"data folder: %@", _dataDir);
 
+    // iOS may hide an empty app folder in the Files app: put a note there until the game data is copied
+    NSString *note = [_dataDir stringByAppendingPathComponent:@"Copy game data here.txt"];
+    if (HasGameData(_dataDir)) {
+        [NSFileManager.defaultManager removeItemAtPath:note error:nil];
+    } else {
+        [@"Copy the KaM Remake game folders here (next to this file, not inside another folder):\n"
+          "data, Campaigns, Maps, MapsMP, Music, Sounds, Tutorials\n\n"
+          "Sem nakopíruj složky hry KaM Remake (vedle tohoto souboru, ne do další složky):\n"
+          "data, Campaigns, Maps, MapsMP, Music, Sounds, Tutorials\n"
+            writeToFile:note atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }
+
     if (!HasGameData(_dataDir)) {
         [self showMissingData];
         return;
@@ -102,10 +114,17 @@ static BOOL HasGameData(NSString *dir) {
     UILabel *l = [self labelWithText:[NSString stringWithFormat:
         @"Game data not found.\n\n"
         @"Copy the KaM Remake game folders (data, Campaigns, Maps, MapsMP, Music, Sounds, Tutorials) "
-        @"into this app's folder:\n"
-        @"• Mac: Finder → your iPhone → Files → KaM Remake\n"
-        @"• iPhone/iPad: Files app → On My iPhone → KaM Remake\n\n"
-        @"Then close the app and start it again.\n\n%@", _dataDir] size:16];
+        @"into this app's folder (the folders themselves, not the folder they are in):\n"
+        @"• Mac: Finder → your iPhone / iPad → Files → KaM Remake\n"
+        @"• Windows: Apple Devices or iTunes → your iPhone / iPad → File Sharing → KaM Remake\n"
+        @"• iPhone / iPad: Files app → On My iPhone / iPad → KaM Remake\n\n"
+        @"Then close the app and start it again.\n\n%@",
+#if TARGET_OS_SIMULATOR
+        _dataDir // The Mac path to copy to; on a device the path says nothing to the user
+#else
+        @""
+#endif
+        ] size:16];
     l.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:l];
     UILayoutGuide *g = self.view.safeAreaLayoutGuide;
